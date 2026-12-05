@@ -476,50 +476,123 @@ body.dark-mode {
         </div>
       </div>
 
-      <!-- タブ1：Google検索（APIエラー回避・公式埋め込み版） -->
+      <!-- タブ1：Google検索・プロキシ切替・サイト内ブラウザ・履歴/ブックマーク -->
       <div id="tab-search" class="card tab-content">
-        <h2>Google 検索</h2>
-        <script async src="https://cse.google.com/cse.js?cx=4413a5d9915ff4424"></script>
-        <div class="gcse-search"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+          <h2 style="margin-bottom: 0;">Google 検索 ＆ サイト内ブラウザ</h2>
+          <div class="btn-group" style="align-items: center;">
+            <button type="button" id="proxy-toggle-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">🛡️ プロキシ: OFF (通常接続)</button>
+            <button type="button" id="viewer-expand-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">⛶ 大画面拡大</button>
+          </div>
+        </div>
+
+        <!-- 検索履歴・閲覧履歴・ブックマーク表示バー -->
+        <div style="margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" id="btn-show-search-hist" class="secondary" style="padding: 5px 10px; font-size: 12px;">🔍 検索履歴</button>
+          <button type="button" id="btn-show-browse-hist" class="secondary" style="padding: 5px 10px; font-size: 12px;">🌐 閲覧履歴</button>
+          <button type="button" id="btn-show-bookmarks" class="secondary" style="padding: 5px 10px; font-size: 12px;">⭐ ブックマーク</button>
+          <button type="button" id="btn-add-bookmark" class="secondary" style="padding: 5px 10px; font-size: 12px;">＋ 現在のページをBM登録</button>
+        </div>
+
+        <!-- Supabase履歴・ブックマーク一覧パネル -->
+        <div id="sb-history-panel" class="hidden" style="margin-bottom: 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong id="sb-history-title" style="font-size: 13px;">履歴一覧</strong>
+            <button type="button" id="btn-close-sb-history" class="secondary" style="padding: 3px 8px; font-size: 11px;">✕ 閉じる</button>
+          </div>
+          <div id="sb-history-list" style="display: grid; gap: 6px; max-height: 220px; overflow-y: auto;"></div>
+        </div>
+
+        <!-- 検索窓 ＆ 直接URL入力バー -->
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <input id="web-search-input" type="text" placeholder="検索キーワード または URL (https://...) を入力" style="flex: 1; margin: 0;" />
+          <button id="web-search-btn" type="button" style="margin: 0; white-space: nowrap;">検索 / 開く</button>
+        </div>
+
+        <!-- 公式CSE埋め込み検索（予備・切替用） -->
+        <details style="margin-bottom: 12px; font-size: 12px; color: var(--text-sub);">
+          <summary style="cursor: pointer; padding: 4px 0;">Google埋め込み検索ボックスを使う場合はこちらを展開</summary>
+          <div style="margin-top: 6px;">
+            <script async src="https://cse.google.com/cse.js?cx=4413a5d9915ff4424"></script>
+            <div class="gcse-search"></div>
+          </div>
+        </details>
+
+        <!-- 検索結果一覧（クリックするとサイト内ビューアで開く） -->
+        <div id="web-search-results" style="display: grid; gap: 8px; margin-bottom: 14px;"></div>
+
+        <!-- サイト内Webビューア（iframe） -->
+        <div id="inapp-viewer-wrap" class="hidden" style="border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--card-bg);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0,0,0,0.04); border-bottom: 1px solid var(--border-color); font-size: 12px;">
+            <span id="viewer-current-url" style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-sub);"></span>
+            <div class="btn-group">
+              <button type="button" id="viewer-reload-btn" class="secondary" style="padding: 4px 8px; font-size: 11px;">🔄 再読込</button>
+              <button type="button" id="viewer-fullscreen-exit" class="secondary hidden" style="padding: 4px 8px; font-size: 11px;">🗗 元のサイズに戻す</button>
+              <button type="button" id="viewer-close-btn" class="danger" style="padding: 4px 8px; font-size: 11px;">✕ 閉じる</button>
+            </div>
+          </div>
+          <iframe id="inapp-viewer-frame" style="width: 100%; height: 480px; border: 0; background: #fff;" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+        </div>
       </div>
 
-      <!-- 開発者モード（Devボタンを押した時だけ開閉＆PIN認証で3つの機能を表示） -->
+      <!-- 開発者モード（PIN認証＋15分自動ロック＋サイト内完結3タブ：AIチャット / GitHub / Supabase） -->
       <div id="dev-panel-card" class="card hidden" style="border: 2px solid var(--primary);">
         <h2>⚙️ 開発者モード (Dev Mode)</h2>
         <div id="dev-locked-view">
-          <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 10px;">PINコードを入力して隠し機能をアンロックします。</p>
+          <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 10px;">PINコードを入力して開発者専用3タブ（AI / GitHub / Supabase）をアンロックします。</p>
           <div style="display: flex; gap: 8px;">
             <input id="dev-pin-input" type="password" placeholder="PINを入力" style="flex: 1; margin: 0;" />
             <button id="dev-verify-btn" type="button" style="margin: 0;">解除</button>
           </div>
         </div>
         <div id="dev-unlocked-view" class="hidden">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <span style="font-size: 13px; color: #1e8e3e; font-weight: bold;">🔓 開発者ツール有効中</span>
-            <button id="dev-lock-btn" type="button" class="secondary" style="padding: 4px 10px; font-size: 12px;">ロック</button>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <span style="font-size: 13px; color: #1e8e3e; font-weight: bold;">🔓 開発者ツール有効中（15分無操作・リロードで自動ロック）</span>
+            <button id="dev-lock-btn" type="button" class="secondary" style="padding: 4px 10px; font-size: 12px;">🔒 ロック</button>
           </div>
-          <!-- 開発者モード限定の3つの機能 -->
-          <div style="display: grid; gap: 10px;">
-            <div style="padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
-              <strong>1. プロキシ / 接続モード切替</strong>
-              <div style="margin-top: 6px; display: flex; gap: 6px;">
-                <button type="button" class="secondary" onclick="alert('通常モードに切り替えました')">通常接続</button>
-                <button type="button" class="secondary" onclick="alert('プロキシ経由モードに切り替えました')">プロキシ経由</button>
+
+          <!-- Dev Mode 3タブ切替ボタン -->
+          <div class="btn-group" style="margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+            <button type="button" class="dev-tab-btn" data-devtab="dev-tab-ai" style="padding: 6px 14px; font-size: 13px;">🤖 AIチャット</button>
+            <button type="button" class="dev-tab-btn secondary" data-devtab="dev-tab-github" style="padding: 6px 14px; font-size: 13px;">🐙 GitHub</button>
+            <button type="button" class="dev-tab-btn secondary" data-devtab="dev-tab-supabase" style="padding: 6px 14px; font-size: 13px;">🗄️ Supabase</button>
+          </div>
+
+          <!-- Devタブ1：AIチャット -->
+          <div id="dev-tab-ai" class="dev-tab-pane">
+            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+              <input id="ai-prompt-input" type="text" placeholder="Gemini AIに質問やコード生成を依頼..." style="flex: 1; margin: 0;" />
+              <button id="ai-send-btn" type="button" style="margin: 0; white-space: nowrap;">送信</button>
+            </div>
+            <div id="ai-chat-box" style="display: grid; gap: 10px; max-height: 360px; overflow-y: auto; padding: 8px; border: 1px solid var(--border-color); border-radius: 8px;">
+              <div style="font-size: 13px; color: var(--text-sub);">ここにAIとのチャット履歴が表示されます。</div>
+            </div>
+          </div>
+
+          <!-- Devタブ2：GitHub（サイト内リポジトリ＆コミット確認） -->
+          <div id="dev-tab-github" class="dev-tab-pane hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <strong style="font-size: 14px;">リポジトリ情報・最新コミット</strong>
+              <button type="button" id="gh-refresh-btn" class="secondary" style="padding: 4px 10px; font-size: 12px;">🔄 最新情報を取得</button>
+            </div>
+            <div id="gh-info-box" style="font-size: 13px; display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
+              <div style="color: var(--text-sub);">「最新情報を取得」を押すとサイト内でGitHubの状態を読み込みます。</div>
+            </div>
+          </div>
+
+          <!-- Devタブ3：Supabase（サイト内データベース管理） -->
+          <div id="dev-tab-supabase" class="dev-tab-pane hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+              <div class="btn-group">
+                <button type="button" class="secondary sb-table-btn" data-table="notes" style="padding: 4px 10px; font-size: 12px;">notes</button>
+                <button type="button" class="secondary sb-table-btn" data-table="search_history" style="padding: 4px 10px; font-size: 12px;">search_history</button>
+                <button type="button" class="secondary sb-table-btn" data-table="browse_history" style="padding: 4px 10px; font-size: 12px;">browse_history</button>
+                <button type="button" class="secondary sb-table-btn" data-table="user_bookmarks" style="padding: 4px 10px; font-size: 12px;">user_bookmarks</button>
+                <button type="button" class="secondary sb-table-btn" data-table="ai_chats" style="padding: 4px 10px; font-size: 12px;">ai_chats</button>
               </div>
             </div>
-            <div style="padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
-              <strong>2. 隠しブックマーク</strong>
-              <div style="margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px;">
-                <a href="https://github.com/maikurayou04/hrt0122" target="_blank">GitHub リポジトリ</a> |
-                <a href="https://vercel.com/dashboard" target="_blank">Vercel 管理画面</a> |
-                <a href="https://supabase.com/dashboard" target="_blank">Supabase</a>
-              </div>
-            </div>
-            <div style="padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
-              <strong>3. システム診断・キャッシュクリア</strong>
-              <div style="margin-top: 6px;">
-                <button type="button" class="danger" style="padding: 6px 12px; font-size: 12px;" onclick="localStorage.clear(); alert('ローカルキャッシュを削除しました');">ローカルデータ初期化</button>
-              </div>
+            <div id="sb-admin-box" style="font-size: 12px; max-height: 320px; overflow-y: auto; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
+              <div style="color: var(--text-sub);">上のテーブル名ボタンを押すと、サイト内でレコード一覧を確認・削除できます。</div>
             </div>
           </div>
         </div>
@@ -1195,42 +1268,511 @@ toggleDevPanelBtn.addEventListener("click", () => {
   devPanelCard.classList.toggle("hidden");
 });
 
-    // ── 開発者モード（PIN認証）機能 ──
-    const devPinInput = document.getElementById("dev-pin-input");
-    const devVerifyBtn = document.getElementById("dev-verify-btn");
-    const devLockedView = document.getElementById("dev-locked-view");
-    const devUnlockedView = document.getElementById("dev-unlocked-view");
-    const devLockBtn = document.getElementById("dev-lock-btn");
+// ── プロキシ切替・サイト内Webビューア・大画面拡大・Supabase履歴/BM保存 ──
+let isProxyEnabled = localStorage.getItem("dashboard_proxy_mode") === "true";
+let currentViewerRawUrl = "";
+let currentViewerTitle = "";
+let isViewerExpanded = false;
 
-    devVerifyBtn.addEventListener("click", async () => {
-      const pin = devPinInput.value;
-      if (!pin) return alert("PINコードを入力してください");
+const proxyToggleBtn = document.getElementById("proxy-toggle-btn");
+const viewerExpandBtn = document.getElementById("viewer-expand-btn");
+const viewerWrap = document.getElementById("inapp-viewer-wrap");
+const viewerFrame = document.getElementById("inapp-viewer-frame");
+const viewerCurrentUrlEl = document.getElementById("viewer-current-url");
+const viewerReloadBtn = document.getElementById("viewer-reload-btn");
+const viewerFullscreenExitBtn = document.getElementById("viewer-fullscreen-exit");
+const viewerCloseBtn = document.getElementById("viewer-close-btn");
 
-      try {
-        const res = await fetch("/api/verify-dev", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pin })
-        });
-        const data = await res.json();
+function updateProxyBtnUI() {
+  if (isProxyEnabled) {
+    proxyToggleBtn.textContent = "🛡️ プロキシ: ON (プロキシ経由)";
+    proxyToggleBtn.classList.remove("secondary");
+  } else {
+    proxyToggleBtn.textContent = "🛡️ プロキシ: OFF (通常接続)";
+    proxyToggleBtn.classList.add("secondary");
+  }
+}
+updateProxyBtnUI();
 
-        if (res.ok && data.success) {
-          alert("認証成功！");
-          devLockedView.classList.add("hidden");
-          devUnlockedView.classList.remove("hidden");
-          devPinInput.value = "";
-        } else {
-          alert("PINコードが違います。");
-        }
-      } catch (err) {
-        alert("認証中にエラーが発生しました。");
+proxyToggleBtn.addEventListener("click", () => {
+  isProxyEnabled = !isProxyEnabled;
+  localStorage.setItem("dashboard_proxy_mode", String(isProxyEnabled));
+  updateProxyBtnUI();
+  if (currentViewerRawUrl && !viewerWrap.classList.contains("hidden")) {
+    openInAppViewer(currentViewerRawUrl, currentViewerTitle, false);
+  }
+});
+
+function openInAppViewer(rawUrl, title = "", recordHistory = true) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      return alert("http または https のURLのみ開けます。");
+    }
+  } catch {
+    return alert("有効なURLではありません。");
+  }
+
+  currentViewerRawUrl = rawUrl;
+  currentViewerTitle = title || rawUrl;
+  viewerWrap.classList.remove("hidden");
+
+  const finalSrc = isProxyEnabled
+    ? `/api/proxy?url=${encodeURIComponent(rawUrl)}`
+    : rawUrl;
+
+  viewerCurrentUrlEl.textContent = `${isProxyEnabled ? "[プロキシ経由] " : "[通常接続] "}${rawUrl}`;
+  viewerFrame.src = finalSrc;
+  viewerWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  if (recordHistory && currentUser) {
+    sb.from("browse_history").insert({
+      user_id: currentUser.id,
+      url: rawUrl,
+      title: currentViewerTitle
+    }).then(() => {});
+  }
+}
+
+function toggleViewerFullscreen(forceState) {
+  isViewerExpanded = typeof forceState === "boolean" ? forceState : !isViewerExpanded;
+  if (isViewerExpanded) {
+    viewerWrap.classList.remove("hidden");
+    viewerWrap.style.cssText = "position:fixed; inset:0; z-index:9999; background:var(--card-bg); display:flex; flex-direction:column; border-radius:0;";
+    viewerFrame.style.height = "calc(100vh - 44px)";
+    viewerFullscreenExitBtn.classList.remove("hidden");
+    viewerExpandBtn.textContent = "🗗 元のサイズに戻す";
+  } else {
+    viewerWrap.style.cssText = "border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--card-bg);";
+    viewerFrame.style.height = "480px";
+    viewerFullscreenExitBtn.classList.add("hidden");
+    viewerExpandBtn.textContent = "⛶ 大画面拡大";
+  }
+}
+
+viewerExpandBtn.addEventListener("click", () => toggleViewerFullscreen());
+viewerFullscreenExitBtn.addEventListener("click", () => toggleViewerFullscreen(false));
+viewerReloadBtn.addEventListener("click", () => {
+  if (currentViewerRawUrl) openInAppViewer(currentViewerRawUrl, currentViewerTitle, false);
+});
+viewerCloseBtn.addEventListener("click", () => {
+  if (isViewerExpanded) toggleViewerFullscreen(false);
+  viewerFrame.src = "about:blank";
+  viewerWrap.classList.add("hidden");
+  currentViewerRawUrl = "";
+});
+
+// ── Web検索（/api/search 連携 ＆ URL直接オープン） ──
+const webSearchInput = document.getElementById("web-search-input");
+const webSearchBtn = document.getElementById("web-search-btn");
+const webSearchResults = document.getElementById("web-search-results");
+
+async function executeWebSearchOrOpen() {
+  const val = webSearchInput.value.trim();
+  if (!val) return;
+
+  // URLが直接入力された場合はそのままサイト内ブラウザで開く
+  if (/^https?:\/\//i.test(val)) {
+    openInAppViewer(val, val, true);
+    return;
+  }
+
+  // 検索履歴をSupabaseに保存
+  if (currentUser) {
+    sb.from("search_history").insert({
+      user_id: currentUser.id,
+      query: val
+    }).then(() => {});
+  }
+
+  webSearchResults.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">「${escapeHtml(val)}」を検索中...</div>`;
+
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(val)}`);
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      // Google Custom Search APIが制限されている場合でもサイト内でWikipedia/DuckDuckGoプロキシ検索を開ける案内を表示
+      const fallbackUrl = `https://ja.wikipedia.org/w/index.php?search=${encodeURIComponent(val)}`;
+      webSearchResults.innerHTML = `
+        <div style="padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px;">
+          <div style="margin-bottom:8px; color:var(--text-sub);">API検索応答: ${escapeHtml(data.error || "検索結果を取得できませんでした")}</div>
+          <button type="button" id="fallback-open-btn" class="secondary" style="padding:6px 12px; font-size:12px;">🌐 サイト内ブラウザで「${escapeHtml(val)}」を直接検索して表示</button>
+        </div>
+      `;
+      document.getElementById("fallback-open-btn")?.addEventListener("click", () => {
+        openInAppViewer(fallbackUrl, `検索: ${val}`, true);
+      });
+      return;
+    }
+
+    const items = data.items || [];
+    if (items.length === 0) {
+      webSearchResults.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">検索結果が見つかりませんでした。</div>`;
+      return;
+    }
+
+    webSearchResults.innerHTML = "";
+    items.forEach((item) => {
+      const div = document.createElement("div");
+      div.style.cssText = "padding:10px; border:1px solid var(--border-color); border-radius:8px; cursor:pointer;";
+      div.innerHTML = `
+        <div style="font-size:14px; font-weight:500; color:var(--primary); margin-bottom:4px;">${escapeHtml(item.title || "")}</div>
+        <div style="font-size:11px; color:#1e8e3e; margin-bottom:4px; word-break:break-all;">${escapeHtml(item.link || "")}</div>
+        <div style="font-size:12px; color:var(--text-sub);">${escapeHtml(item.snippet || "")}</div>
+      `;
+      div.addEventListener("click", () => {
+        openInAppViewer(item.link, item.title, true);
+      });
+      webSearchResults.appendChild(div);
+    });
+  } catch (err) {
+    webSearchResults.innerHTML = `<div style="font-size:13px; color:#d93025;">検索通信エラーが発生しました。</div>`;
+  }
+}
+
+webSearchBtn.addEventListener("click", executeWebSearchOrOpen);
+webSearchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") executeWebSearchOrOpen();
+});
+
+// ── Supabase 検索履歴・閲覧履歴・ブックマーク一覧＆操作 ──
+const sbHistoryPanel = document.getElementById("sb-history-panel");
+const sbHistoryTitle = document.getElementById("sb-history-title");
+const sbHistoryList = document.getElementById("sb-history-list");
+
+async function loadSbHistoryList(type) {
+  if (!currentUser) return alert("ログインが必要です");
+  sbHistoryPanel.classList.remove("hidden");
+  sbHistoryList.innerHTML = `<div style="font-size:12px; color:var(--text-sub);">読み込み中...</div>`;
+
+  let table = "search_history";
+  if (type === "browse") {
+    table = "browse_history";
+    sbHistoryTitle.textContent = "🌐 閲覧履歴 (Supabase)";
+  } else if (type === "bookmark") {
+    table = "user_bookmarks";
+    sbHistoryTitle.textContent = "⭐ ブックマーク (Supabase)";
+  } else {
+    sbHistoryTitle.textContent = "🔍 検索履歴 (Supabase)";
+  }
+
+  const { data, error } = await sb
+    .from(table)
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    sbHistoryList.innerHTML = `<div style="font-size:12px; color:#d93025;">読込エラー: ${escapeHtml(error.message)}</div>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    sbHistoryList.innerHTML = `<div style="font-size:12px; color:var(--text-sub);">データはまだありません。</div>`;
+    return;
+  }
+
+  sbHistoryList.innerHTML = "";
+  data.forEach((row) => {
+    const itemEl = document.createElement("div");
+    itemEl.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--border-color); border-radius:6px; font-size:12px;";
+    const label = type === "search" ? row.query : `${row.title || row.url} (${row.url})`;
+
+    const textSpan = document.createElement("span");
+    textSpan.style.cssText = "flex:1; cursor:pointer; word-break:break-all; color:var(--primary);";
+    textSpan.textContent = label;
+    textSpan.addEventListener("click", () => {
+      if (type === "search") {
+        webSearchInput.value = row.query;
+        executeWebSearchOrOpen();
+      } else {
+        openInAppViewer(row.url, row.title || row.url, false);
       }
     });
 
-    devLockBtn.addEventListener("click", () => {
-      devUnlockedView.classList.add("hidden");
-      devLockedView.classList.remove("hidden");
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "danger";
+    delBtn.style.cssText = "padding:3px 8px; font-size:11px;";
+    delBtn.textContent = "削除";
+    delBtn.addEventListener("click", async () => {
+      await sb.from(table).delete().eq("id", row.id);
+      loadSbHistoryList(type);
     });
+
+    itemEl.appendChild(textSpan);
+    itemEl.appendChild(delBtn);
+    sbHistoryList.appendChild(itemEl);
+  });
+}
+
+document.getElementById("btn-show-search-hist").addEventListener("click", () => loadSbHistoryList("search"));
+document.getElementById("btn-show-browse-hist").addEventListener("click", () => loadSbHistoryList("browse"));
+document.getElementById("btn-show-bookmarks").addEventListener("click", () => loadSbHistoryList("bookmark"));
+document.getElementById("btn-close-sb-history").addEventListener("click", () => sbHistoryPanel.classList.add("hidden"));
+
+document.getElementById("btn-add-bookmark").addEventListener("click", async () => {
+  if (!currentUser) return alert("ログインが必要です");
+  const defaultUrl = currentViewerRawUrl || ( /^https?:\/\//i.test(webSearchInput.value.trim()) ? webSearchInput.value.trim() : "" );
+  const url = prompt("ブックマークするURLを入力してください:", defaultUrl || "https://");
+  if (!url) return;
+  const title = prompt("ブックマークのタイトルを入力してください:", currentViewerTitle || url) || url;
+
+  const { error } = await sb.from("user_bookmarks").insert({
+    user_id: currentUser.id,
+    url,
+    title
+  });
+  if (error) alert("ブックマーク保存エラー: " + error.message);
+  else {
+    alert("ブックマークに保存しました！");
+    loadSbHistoryList("bookmark");
+  }
+});
+
+// ── 開発者モード（PIN認証・15分無操作自動ロック・3タブ機能） ──
+const devPinInput = document.getElementById("dev-pin-input");
+const devVerifyBtn = document.getElementById("dev-verify-btn");
+const devLockedView = document.getElementById("dev-locked-view");
+const devUnlockedView = document.getElementById("dev-unlocked-view");
+const devLockBtn = document.getElementById("dev-lock-btn");
+
+let devSessionToken = null;
+let devAutoLockTimer = null;
+const DEV_AUTO_LOCK_MS = 15 * 60 * 1000; // 15分
+
+function resetDevAutoLockTimer() {
+  if (!devSessionToken) return;
+  if (devAutoLockTimer) clearTimeout(devAutoLockTimer);
+  devAutoLockTimer = setTimeout(() => {
+    lockDevMode("15分間操作がなかったため、開発者モードを自動ロックしました。");
+  }, DEV_AUTO_LOCK_MS);
+}
+
+function lockDevMode(reasonMsg) {
+  devSessionToken = null;
+  if (devAutoLockTimer) clearTimeout(devAutoLockTimer);
+  devUnlockedView.classList.add("hidden");
+  devLockedView.classList.remove("hidden");
+  devPinInput.value = "";
+  if (reasonMsg) setStatus(reasonMsg);
+}
+
+["click", "keydown", "mousemove", "touchstart"].forEach((evt) => {
+  document.addEventListener(evt, () => {
+    if (devSessionToken) resetDevAutoLockTimer();
+  }, { passive: true });
+});
+
+devVerifyBtn.addEventListener("click", async () => {
+  const pin = devPinInput.value;
+  if (!pin) return alert("PINコードを入力してください");
+
+  try {
+    const res = await fetch("/api/verify-dev", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.success && data.token) {
+      devSessionToken = data.token;
+      devLockedView.classList.add("hidden");
+      devUnlockedView.classList.remove("hidden");
+      devPinInput.value = "";
+      resetDevAutoLockTimer();
+      loadAiChatHistory();
+    } else {
+      alert("PINコードが違います。");
+    }
+  } catch (err) {
+    alert("認証中にエラーが発生しました。");
+  }
+});
+
+devLockBtn.addEventListener("click", () => lockDevMode());
+
+// Dev Mode 3タブの切り替え
+const devTabBtns = document.querySelectorAll(".dev-tab-btn");
+const devTabPanes = document.querySelectorAll(".dev-tab-pane");
+devTabBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    devTabBtns.forEach((b) => b.classList.add("secondary"));
+    btn.classList.remove("secondary");
+    const targetId = btn.getAttribute("data-devtab");
+    devTabPanes.forEach((pane) => {
+      pane.classList.toggle("hidden", pane.id !== targetId);
+    });
+    if (targetId === "dev-tab-github") fetchGitHubInfo();
+  });
+});
+
+// 1. Devタブ：AIチャット機能（/api/ai ＆ Supabase ai_chats 連携）
+const aiPromptInput = document.getElementById("ai-prompt-input");
+const aiSendBtn = document.getElementById("ai-send-btn");
+const aiChatBox = document.getElementById("ai-chat-box");
+
+async function loadAiChatHistory() {
+  if (!currentUser) return;
+  const { data, error } = await sb
+    .from("ai_chats")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error || !data || data.length === 0) return;
+  aiChatBox.innerHTML = "";
+  data.slice().reverse().forEach((chat) => {
+    appendAiChatMessage(chat.prompt, chat.response);
+  });
+}
+
+function appendAiChatMessage(promptText, replyText) {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px;";
+  wrap.innerHTML = `
+    <div style="font-weight:bold; color:var(--primary); margin-bottom:4px;">🧑‍💻 あなた: ${escapeHtml(promptText)}</div>
+    <div style="white-space:pre-wrap; line-height:1.5;">🤖 AI: ${escapeHtml(replyText)}</div>
+  `;
+  aiChatBox.appendChild(wrap);
+  aiChatBox.scrollTop = aiChatBox.scrollHeight;
+}
+
+async function sendAiPrompt() {
+  if (!devSessionToken) return alert("開発者モードがロックされています。");
+  const promptText = aiPromptInput.value.trim();
+  if (!promptText) return;
+
+  aiPromptInput.value = "";
+  aiSendBtn.disabled = true;
+  aiSendBtn.textContent = "生成中...";
+
+  try {
+    const res = await fetch("/api/ai", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-dev-token": devSessionToken
+      },
+      body: JSON.stringify({ prompt: promptText })
+    });
+    const data = await res.json();
+    const reply = res.ok ? (data.reply || "応答なし") : `エラー: ${data.error || "失敗しました"}`;
+
+    appendAiChatMessage(promptText, reply);
+
+    if (res.ok && currentUser) {
+      await sb.from("ai_chats").insert({
+        user_id: currentUser.id,
+        prompt: promptText,
+        response: reply
+      });
+    }
+  } catch (err) {
+    appendAiChatMessage(promptText, "通信エラーが発生しました。");
+  } finally {
+    aiSendBtn.disabled = false;
+    aiSendBtn.textContent = "送信";
+  }
+}
+
+aiSendBtn.addEventListener("click", sendAiPrompt);
+aiPromptInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendAiPrompt();
+});
+
+// 2. Devタブ：GitHub管理機能（/api/github 連携）
+const ghRefreshBtn = document.getElementById("gh-refresh-btn");
+const ghInfoBox = document.getElementById("gh-info-box");
+
+async function fetchGitHubInfo() {
+  if (!devSessionToken) return;
+  ghInfoBox.innerHTML = `<div style="color:var(--text-sub);">GitHub情報を取得中...</div>`;
+
+  try {
+    const res = await fetch("/api/github", {
+      headers: { "x-dev-token": devSessionToken }
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      ghInfoBox.innerHTML = `<div style="color:#d93025;">取得エラー: ${escapeHtml(data.error || "不明なエラー")}</div>`;
+      return;
+    }
+
+    const repo = data.repo || {};
+    const commits = data.commits || [];
+
+    let html = `
+      <div style="padding-bottom:8px; border-bottom:1px solid var(--border-color);">
+        <strong>リポジトリ:</strong> ${escapeHtml(repo.full_name || "")} (${repo.private ? "Private" : "Public"})<br/>
+        <strong>デフォルトブランチ:</strong> ${escapeHtml(repo.default_branch || "main")}
+      </div>
+      <div><strong>最新コミット履歴 (直近5件):</strong></div>
+    `;
+
+    commits.forEach((c) => {
+      html += `
+        <div style="padding:6px 8px; background:rgba(0,0,0,0.03); border-radius:6px; font-size:12px;">
+          <code>[${escapeHtml(c.sha)}]</code> ${escapeHtml(c.message)}
+          <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">${escapeHtml(c.author)} - ${escapeHtml(new Date(c.date).toLocaleString("ja-JP"))}</div>
+        </div>
+      `;
+    });
+
+    ghInfoBox.innerHTML = html;
+  } catch (err) {
+    ghInfoBox.innerHTML = `<div style="color:#d93025;">GitHub APIとの通信に失敗しました。</div>`;
+  }
+}
+
+ghRefreshBtn.addEventListener("click", fetchGitHubInfo);
+
+// 3. Devタブ：Supabase サイト内データ確認・管理機能
+const sbAdminBox = document.getElementById("sb-admin-box");
+document.querySelectorAll(".sb-table-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const tableName = btn.getAttribute("data-table");
+    if (!tableName) return;
+    sbAdminBox.innerHTML = `<div>${escapeHtml(tableName)} を読み込み中...</div>`;
+
+    const { data, error } = await sb
+      .from(tableName)
+      .select("*")
+      .order("id", { ascending: false })
+      .limit(15);
+
+    if (error) {
+      sbAdminBox.innerHTML = `<div style="color:#d93025;">エラー: ${escapeHtml(error.message)}</div>`;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      sbAdminBox.innerHTML = `<div><strong>${escapeHtml(tableName)}</strong>: レコードはありません (0件)</div>`;
+      return;
+    }
+
+    sbAdminBox.innerHTML = `<div style="margin-bottom:8px;"><strong>${escapeHtml(tableName)}</strong> (最新 ${data.length} 件表示)</div>`;
+    data.forEach((row) => {
+      const item = document.createElement("div");
+      item.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px; border-bottom:1px solid var(--border-color);";
+      item.innerHTML = `<code style="word-break:break-all; flex:1;">${escapeHtml(JSON.stringify(row))}</code>`;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger";
+      del.style.cssText = "padding:3px 8px; font-size:11px;";
+      del.textContent = "削除";
+      del.addEventListener("click", async () => {
+        await sb.from(tableName).delete().eq("id", row.id);
+        btn.click();
+      });
+      item.appendChild(del);
+      sbAdminBox.appendChild(item);
+    });
+  });
+});
   </script>
 
 </body>
