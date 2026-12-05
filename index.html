@@ -413,7 +413,7 @@ body.dark-mode {
             </div>
           </div>
 
-          <!-- Devタブ3：Supabase（実際のテーブル名に完全対応） -->
+          <!-- Devタブ3：Supabase -->
           <div id="dev-tab-supabase" class="dev-tab-pane hidden">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
               <div class="btn-group">
@@ -431,12 +431,12 @@ body.dark-mode {
         </div>
       </div>
 
-      <!-- タブ1：Google検索・プロキシ切替・サイト内ブラウザ・履歴/ブックマーク -->
+      <!-- タブ1：Google埋め込み検索一本化 ＆ プロキシ切替 ＆ サイト内ブラウザ -->
       <div id="tab-search" class="card tab-content">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
           <h2 style="margin-bottom: 0;">Google 検索 ＆ サイト内ブラウザ</h2>
           <div class="btn-group" style="align-items: center;">
-            <button type="button" id="proxy-toggle-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">🛡️ プロキシ: OFF (通常接続)</button>
+            <button type="button" id="proxy-toggle-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">🛡️ プロキシ: OFF (別タブで開く)</button>
             <button type="button" id="viewer-expand-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">⛶ 大画面拡大</button>
           </div>
         </div>
@@ -456,21 +456,19 @@ body.dark-mode {
           <div id="sb-history-list" style="display: grid; gap: 6px; max-height: 220px; overflow-y: auto;"></div>
         </div>
 
-        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-          <input id="web-search-input" type="text" placeholder="検索キーワード または URL (https://...) を入力" style="flex: 1; margin: 0;" />
-          <button id="web-search-btn" type="button" style="margin: 0; white-space: nowrap;">検索 / 開く</button>
+        <!-- URL直接開く用バー -->
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <input id="direct-url-input" type="text" placeholder="URLを直接開く場合 (https://...)" style="flex: 1; margin: 0; font-size: 13px; padding: 8px 12px;" />
+          <button id="direct-url-btn" type="button" class="secondary" style="margin: 0; padding: 8px 14px; font-size: 13px; white-space: nowrap;">URLを開く</button>
         </div>
 
-        <details style="margin-bottom: 12px; font-size: 12px; color: var(--text-sub);">
-          <summary style="cursor: pointer; padding: 4px 0;">Google埋め込み検索ボックスを使う場合はこちらを展開</summary>
-          <div style="margin-top: 6px;">
-            <script async src="https://cse.google.com/cse.js?cx=4413a5d9915ff4424"></script>
-            <div class="gcse-search"></div>
-          </div>
-        </details>
+        <!-- Google埋め込み検索（メイン） -->
+        <div id="cse-container" style="margin-bottom: 14px;">
+          <script async src="https://cse.google.com/cse.js?cx=4413a5d9915ff4424"></script>
+          <div class="gcse-search"></div>
+        </div>
 
-        <div id="web-search-results" style="display: grid; gap: 8px; margin-bottom: 14px;"></div>
-
+        <!-- サイト内プロキシビューア（プロキシON時・BM/URL直接開く時に表示） -->
         <div id="inapp-viewer-wrap" class="hidden" style="border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--card-bg);">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0,0,0,0.04); border-bottom: 1px solid var(--border-color); font-size: 12px;">
             <span id="viewer-current-url" style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-sub);"></span>
@@ -480,7 +478,7 @@ body.dark-mode {
               <button type="button" id="viewer-close-btn" class="danger" style="padding: 4px 8px; font-size: 11px;">✕ 閉じる</button>
             </div>
           </div>
-          <iframe id="inapp-viewer-frame" style="width: 100%; height: 480px; border: 0; background: #fff;" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+          <iframe id="inapp-viewer-frame" style="width: 100%; height: 520px; border: 0; background: #fff;" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
         </div>
       </div>
 
@@ -1198,10 +1196,10 @@ body.dark-mode {
 
     function updateProxyBtnUI() {
       if (isProxyEnabled) {
-        proxyToggleBtn.textContent = "🛡️ プロキシ: ON (プロキシ経由)";
+        proxyToggleBtn.textContent = "🛡️ プロキシ: ON (サイト内で開く)";
         proxyToggleBtn.classList.remove("secondary");
       } else {
-        proxyToggleBtn.textContent = "🛡️ プロキシ: OFF (通常接続)";
+        proxyToggleBtn.textContent = "🛡️ プロキシ: OFF (別タブで開く)";
         proxyToggleBtn.classList.add("secondary");
       }
     }
@@ -1215,6 +1213,16 @@ body.dark-mode {
         openInAppViewer(currentViewerRawUrl, currentViewerTitle, false);
       }
     });
+
+    function recordBrowsingHistory(rawUrl, title, viaProxy) {
+      if (!currentUser) return;
+      sb.from("browsing_history").insert({
+        user_id: currentUser.id,
+        url: rawUrl,
+        title: title || rawUrl,
+        via_proxy: Boolean(viaProxy)
+      }).then(() => {});
+    }
 
     function openInAppViewer(rawUrl, title = "", recordHistory = true) {
       try {
@@ -1234,19 +1242,24 @@ body.dark-mode {
         ? `/api/proxy?url=${encodeURIComponent(rawUrl)}`
         : rawUrl;
 
-      viewerCurrentUrlEl.textContent = `${isProxyEnabled ? "[プロキシ経由] " : "[通常接続] "}${rawUrl}`;
+      viewerCurrentUrlEl.textContent = `${isProxyEnabled ? "[プロキシ経由] " : "[直接表示] "}${rawUrl}`;
       viewerFrame.src = finalSrc;
       viewerWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-      if (recordHistory && currentUser) {
-        sb.from("browsing_history").insert({
-          user_id: currentUser.id,
-          url: rawUrl,
-          title: currentViewerTitle,
-          via_proxy: isProxyEnabled
-        }).then(() => {});
+      if (recordHistory) {
+        recordBrowsingHistory(rawUrl, currentViewerTitle, isProxyEnabled);
       }
     }
+
+    // プロキシ内のページ遷移通知を受け取ってURL表示と閲覧履歴を更新
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "PROXY_NAVIGATE" && event.data.url) {
+        currentViewerRawUrl = event.data.url;
+        currentViewerTitle = event.data.title || event.data.url;
+        viewerCurrentUrlEl.textContent = `[プロキシ経由] ${currentViewerRawUrl}`;
+        recordBrowsingHistory(currentViewerRawUrl, currentViewerTitle, true);
+      }
+    });
 
     function toggleViewerFullscreen(forceState) {
       isViewerExpanded = typeof forceState === "boolean" ? forceState : !isViewerExpanded;
@@ -1258,7 +1271,7 @@ body.dark-mode {
         viewerExpandBtn.textContent = "🗗 元のサイズに戻す";
       } else {
         viewerWrap.style.cssText = "border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--card-bg);";
-        viewerFrame.style.height = "480px";
+        viewerFrame.style.height = "520px";
         viewerFullscreenExitBtn.classList.add("hidden");
         viewerExpandBtn.textContent = "⛶ 大画面拡大";
       }
@@ -1276,76 +1289,76 @@ body.dark-mode {
       currentViewerRawUrl = "";
     });
 
-    // ── Web検索（/api/search 連携 ＆ URL直接オープン） ──
-    const webSearchInput = document.getElementById("web-search-input");
-    const webSearchBtn = document.getElementById("web-search-btn");
-    const webSearchResults = document.getElementById("web-search-results");
-
-    async function executeWebSearchOrOpen() {
-      const val = webSearchInput.value.trim();
+    // ── URL直接開くボタン ──
+    const directUrlInput = document.getElementById("direct-url-input");
+    const directUrlBtn = document.getElementById("direct-url-btn");
+    function handleDirectUrlOpen() {
+      let val = directUrlInput.value.trim();
       if (!val) return;
-
-      if (/^https?:\/\//i.test(val)) {
+      if (!/^https?:\/\//i.test(val)) val = "https://" + val;
+      if (isProxyEnabled) {
         openInAppViewer(val, val, true);
-        return;
-      }
-
-      if (currentUser) {
-        sb.from("search_history").insert({
-          user_id: currentUser.id,
-          query: val
-        }).then(() => {});
-      }
-
-      webSearchResults.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">「${escapeHtml(val)}」を検索中...</div>`;
-
-      try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(val)}`);
-        const data = await res.json();
-
-        if (!res.ok || data.error) {
-          const fallbackUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(val)}`;
-          webSearchResults.innerHTML = `
-            <div style="padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px;">
-              <div style="margin-bottom:8px; color:var(--text-sub);">API検索応答: ${escapeHtml(data.error || "検索結果を取得できませんでした")}</div>
-              <button type="button" id="fallback-open-btn" class="secondary" style="padding:6px 12px; font-size:12px;">🌐 サイト内ブラウザで「${escapeHtml(val)}」を直接検索して表示</button>
-            </div>
-          `;
-          document.getElementById("fallback-open-btn")?.addEventListener("click", () => {
-            openInAppViewer(fallbackUrl, `検索: ${val}`, true);
-          });
-          return;
-        }
-
-        const items = data.items || [];
-        if (items.length === 0) {
-          webSearchResults.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">検索結果が見つかりませんでした。</div>`;
-          return;
-        }
-
-        webSearchResults.innerHTML = "";
-        items.forEach((item) => {
-          const div = document.createElement("div");
-          div.style.cssText = "padding:10px; border:1px solid var(--border-color); border-radius:8px; cursor:pointer;";
-          div.innerHTML = `
-            <div style="font-size:14px; font-weight:500; color:var(--primary); margin-bottom:4px;">${escapeHtml(item.title || "")}</div>
-            <div style="font-size:11px; color:#1e8e3e; margin-bottom:4px; word-break:break-all;">${escapeHtml(item.link || "")}</div>
-            <div style="font-size:12px; color:var(--text-sub);">${escapeHtml(item.snippet || "")}</div>
-          `;
-          div.addEventListener("click", () => {
-            openInAppViewer(item.link, item.title, true);
-          });
-          webSearchResults.appendChild(div);
-        });
-      } catch (err) {
-        webSearchResults.innerHTML = `<div style="font-size:13px; color:#d93025;">検索通信エラーが発生しました。</div>`;
+      } else {
+        recordBrowsingHistory(val, val, false);
+        window.open(val, "_blank", "noopener,noreferrer");
       }
     }
-
-    webSearchBtn.addEventListener("click", executeWebSearchOrOpen);
-    webSearchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") executeWebSearchOrOpen();
+    directUrlBtn.addEventListener("click", handleDirectUrlOpen);
+    directUrlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleDirectUrlOpen();
     });
+
+    // ── Google埋め込み検索（CSE）の検索履歴・閲覧履歴・プロキシ連動 ──
+    const cseContainer = document.getElementById("cse-container");
+    let lastSavedSearchQuery = "";
+    let lastSavedSearchTime = 0;
+
+    function recordCseSearchQuery() {
+      const input = cseContainer.querySelector("input.gsc-input");
+      if (!input || !currentUser) return;
+      const q = input.value.trim();
+      const now = Date.now();
+      if (!q || (q === lastSavedSearchQuery && now - lastSavedSearchTime < 2000)) return;
+      lastSavedSearchQuery = q;
+      lastSavedSearchTime = now;
+      sb.from("search_history").insert({
+        user_id: currentUser.id,
+        query: q
+      }).then(() => {});
+    }
+
+    cseContainer.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target && e.target.classList.contains("gsc-input")) {
+        recordCseSearchQuery();
+      }
+    }, true);
+
+    cseContainer.addEventListener("click", (e) => {
+      if (e.target && e.target.closest("button.gsc-search-button, .gsc-search-button-v2")) {
+        recordCseSearchQuery();
+      }
+
+      const resultLink = e.target && e.target.closest("a.gs-title, .gsc-webResult a[href]");
+      if (!resultLink) return;
+
+      const rawTarget = resultLink.getAttribute("data-ctorig") || resultLink.href;
+      if (!rawTarget || !rawTarget.startsWith("http")) return;
+
+      const title = resultLink.textContent.trim() || rawTarget;
+
+      if (isProxyEnabled) {
+        // プロキシON：別タブ遷移を止めてサイト内プロキシビューアで開く
+        e.preventDefault();
+        e.stopPropagation();
+        openInAppViewer(rawTarget, title, true);
+      } else {
+        // プロキシOFF：閲覧履歴を残しつつ別タブで開く
+        e.preventDefault();
+        e.stopPropagation();
+        recordBrowsingHistory(rawTarget, title, false);
+        window.open(rawTarget, "_blank", "noopener,noreferrer");
+      }
+    }, true);
 
     // ── Supabase 検索履歴・閲覧履歴・ブックマーク一覧＆操作 ──
     const sbHistoryPanel = document.getElementById("sb-history-panel");
@@ -1399,10 +1412,16 @@ body.dark-mode {
         textSpan.textContent = label;
         textSpan.addEventListener("click", () => {
           if (type === "search") {
-            webSearchInput.value = row.query;
-            executeWebSearchOrOpen();
-          } else {
+            const input = cseContainer.querySelector("input.gsc-input");
+            const btn = cseContainer.querySelector("button.gsc-search-button, .gsc-search-button-v2");
+            if (input) {
+              input.value = row.query;
+              if (btn) btn.click();
+            }
+          } else if (isProxyEnabled) {
             openInAppViewer(row.url, row.title || row.url, false);
+          } else {
+            window.open(row.url, "_blank", "noopener,noreferrer");
           }
         });
 
@@ -1429,8 +1448,8 @@ body.dark-mode {
 
     document.getElementById("btn-add-bookmark").addEventListener("click", async () => {
       if (!currentUser) return alert("ログインが必要です");
-      const defaultUrl = currentViewerRawUrl || ( /^https?:\/\//i.test(webSearchInput.value.trim()) ? webSearchInput.value.trim() : "" );
-      const url = prompt("ブックマークするURLを入力してください:", defaultUrl || "https://");
+      const defaultUrl = currentViewerRawUrl || directUrlInput.value.trim() || "https://";
+      const url = prompt("ブックマークするURLを入力してください:", defaultUrl);
       if (!url) return;
       const title = prompt("ブックマークのタイトルを入力してください:", currentViewerTitle || url) || url;
 
@@ -1523,7 +1542,7 @@ body.dark-mode {
       });
     });
 
-    // 1. Devタブ：AIチャット機能（ai_chat_history の role / content カラムに対応）
+    // 1. Devタブ：AIチャット機能
     const aiPromptInput = document.getElementById("ai-prompt-input");
     const aiSendBtn = document.getElementById("ai-send-btn");
     const aiChatBox = document.getElementById("ai-chat-box");
@@ -1648,7 +1667,7 @@ body.dark-mode {
 
     ghRefreshBtn.addEventListener("click", fetchGitHubInfo);
 
-    // 3. Devタブ：Supabase サイト内データ確認・管理機能（各テーブルの日時カラムに対応）
+    // 3. Devタブ：Supabase サイト内データ確認・管理機能
     const sbAdminBox = document.getElementById("sb-admin-box");
     document.querySelectorAll(".sb-table-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
