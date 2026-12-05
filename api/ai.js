@@ -1,7 +1,7 @@
 import crypto from "crypto";
 
 function verifyDevToken(token) {
-  const secret = process.env.DEV_PIN;
+  const secret = process.env.DEV_PIN || process.env.DEV_MODE_PIN || process.env.ADMIN_PIN;
   if (!secret || !token) return false;
   const parts = token.split(".");
   if (parts.length !== 2) return false;
@@ -10,7 +10,7 @@ function verifyDevToken(token) {
   if (!expires || Date.now() > expires) return false;
 
   const expectedSig = crypto
-    .createHmac("sha256", secret)
+    .createHmac("sha256", String(secret).trim())
     .update(expiresStr)
     .digest("hex");
 
