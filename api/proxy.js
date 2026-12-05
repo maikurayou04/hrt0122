@@ -14,7 +14,6 @@ export default async function handler(req, res) {
     return res.status(400).send("無効なURL形式です。");
   }
 
-  // ローカル・プライベートIPへのアクセス防止（SSRF対策）
   const host = parsedUrl.hostname.toLowerCase();
   if (
     host === "localhost" ||
@@ -42,7 +41,6 @@ export default async function handler(req, res) {
     const finalUrl = upstream.url || parsedUrl.toString();
     const contentType = upstream.headers.get("content-type") || "application/octet-stream";
 
-    // HTML以外のファイル（画像・CSS・JS等）はそのまま転送
     if (!contentType.includes("text/html")) {
       const buffer = Buffer.from(await upstream.arrayBuffer());
       res.setHeader("Content-Type", contentType);
@@ -52,10 +50,10 @@ export default async function handler(req, res) {
 
     let html = await upstream.text();
 
-    // iframe表示をブロックするmetaタグを除去
+    // iframe拒否ヘッダ相当のmetaタグを削除
     html = html.replace(/<meta[^>]+http-equiv=["']?(Content-Security-Policy|X-Frame-Options)["']?[^>]*>/gi, "");
 
-    // 相対パス解決用の<base>と、ページ内リンク・フォームをプロキシ経由に維持するスクリプトを注入
+    // ページ内の全リンククリック・フォーム送信・window.openをプロキシ経由に強制変換
     const injectedHead = `
       <base href="${finalUrl.replace(/"/g, "&quot;")}" />
       <script>
@@ -70,6 +68,11 @@ export default async function handler(req, res) {
               return null;
             }
           }
+          window.open = function(url) {
+            const p = toProxy(url);
+            if (p) window.location.href = p;
+            return null;
+          };
           document.addEventListener("click", function(e) {
             const a = e.target.closest("a[href]");
             if (!a) return;
@@ -78,6 +81,8 @@ export default async function handler(req, res) {
             const proxied = toProxy(href);
             if (proxied) {
               e.preventDefault();
+              e.stopPropagation();
+              a.removeAttribute("target");
               try {
                 const abs = new URL(href, BASE).toString();
                 window.parent.postMessage({ type: "PROXY_NAVIGATE", url: abs, title: a.textContent.trim() || abs }, "*");
