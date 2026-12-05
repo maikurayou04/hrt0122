@@ -1304,7 +1304,7 @@ body.dark-mode {
         const data = await res.json();
 
         if (!res.ok || data.error) {
-          const fallbackUrl = `https://ja.wikipedia.org/w/index.php?search=${encodeURIComponent(val)}`;
+          const fallbackUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(val)}`;
           webSearchResults.innerHTML = `
             <div style="padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px;">
               <div style="margin-bottom:8px; color:var(--text-sub);">API検索応答: ${escapeHtml(data.error || "検索結果を取得できませんでした")}</div>
