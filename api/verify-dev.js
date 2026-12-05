@@ -1,21 +1,27 @@
 import crypto from "crypto";
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method Not Allowed" });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { pin } = req.body || {};
-  const correctPin = process.env.DEV_MODE_PIN;
-
-  if (!correctPin) {
-    return res.status(500).json({ error: "Server PIN not configured" });
+  const secret = process.env.DEV_PIN;
+  if (!secret) {
+    return res.status(500).json({ error: "サーバー側に DEV_PIN が設定されていません。" });
   }
 
-  if (pin && pin === correctPin) {
-    const token = crypto.createHmac("sha256", correctPin).update("dev-auth-session").digest("hex");
-    return res.status(200).json({ success: true, token });
+  const pin = String(req.body?.pin || "").trim();
+  if (!pin || pin !== String(secret).trim()) {
+    return res.status(401).json({ success: false, error: "PINコードが違います。" });
   }
 
-  return res.status(401).json({ success: false, error: "Invalid PIN" });
+  // 15分間有効な署名付きトークンを発行（サーバーメモリに依存しない方式）
+  const expiresStr = String(Date.now() + 15 * 60 * 1000);
+  const sig = crypto
+    .createHmac("sha256", secret)
+    .update(expiresStr)
+    .digest("hex");
+
+  const token = `${expiresStr}.${sig}`;
+  return res.status(200).json({ success: true, token });
 }
