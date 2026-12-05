@@ -1,53 +1,118 @@
 export default async function handler(req, res) {
-  const targetUrl = req.query.url;
+  const targetUrl = (req.query.url || "").trim();
   if (!targetUrl) {
     return res.status(400).send("URLが指定されていません。");
   }
 
+  let parsedUrl;
   try {
-    const parsed = new URL(targetUrl);
-
-    // セキュリティ対策：http/https以外のスキームや内部ネットワークへのアクセス（SSRF）をブロック
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      return res.status(400).send("許可されていないプロトコルです。");
+    parsedUrl = new URL(targetUrl);
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+      return res.status(400).send("http または https のURLのみ対応しています。");
     }
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host === "localhost" ||
-      host.startsWith("127.") ||
-      host.startsWith("10.") ||
-      host.startsWith("192.168.") ||
-      host.startsWith("169.254.") ||
-      host === "0.0.0.0"
-    ) {
-      return res.status(403).send("内部ネットワークへのアクセスは禁止されています。");
-    }
+  } catch {
+    return res.status(400).send("無効なURL形式です。");
+  }
 
-    const response = await fetch(parsed.toString(), {
+  // ローカル・プライベートIPへのアクセス防止（SSRF対策）
+  const host = parsedUrl.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "0.0.0.0" ||
+    host.startsWith("192.168.") ||
+    host.startsWith("10.") ||
+    host.endsWith(".local")
+  ) {
+    return res.status(403).send("内部ネットワークへのアクセスは禁止されています。");
+  }
+
+  try {
+    const upstream = await fetch(parsedUrl.toString(), {
       headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
-      }
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept":
+          "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+        "Accept-Language": "ja,en-US;q=0.9,en;q=0.8"
+      },
+      redirect: "follow"
     });
 
-    const contentType = response.headers.get("content-type") || "text/html; charset=utf-8";
-    res.setHeader("Content-Type", contentType);
-    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    const finalUrl = upstream.url || parsedUrl.toString();
+    const contentType = upstream.headers.get("content-type") || "application/octet-stream";
 
-    if (contentType.includes("text/html")) {
-      let html = await response.text();
-      // 相対パスの画像やCSSが壊れないように<base>タグを注入
-      const baseTag = `<base href="${parsed.origin}/">`;
-      if (html.includes("<head>")) {
-        html = html.replace("<head>", `<head>${baseTag}`);
-      } else {
-        html = baseTag + html;
-      }
-      return res.status(200).send(html);
-    } else {
-      const buffer = await response.arrayBuffer();
-      return res.status(200).send(Buffer.from(buffer));
+    // HTML以外のファイル（画像・CSS・JS等）はそのまま転送
+    if (!contentType.includes("text/html")) {
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+      res.setHeader("Content-Type", contentType);
+      res.setHeader("Cache-Control", "public, max-age=300");
+      return res.status(upstream.status).send(buffer);
     }
+
+    let html = await upstream.text();
+
+    // iframe表示をブロックするmetaタグを除去
+    html = html.replace(/<meta[^>]+http-equiv=["']?(Content-Security-Policy|X-Frame-Options)["']?[^>]*>/gi, "");
+
+    // 相対パス解決用の<base>と、ページ内リンク・フォームをプロキシ経由に維持するスクリプトを注入
+    const injectedHead = `
+      <base href="${finalUrl.replace(/"/g, "&quot;")}" />
+      <script>
+        (function() {
+          const BASE = ${JSON.stringify(finalUrl)};
+          function toProxy(rawHref) {
+            try {
+              const abs = new URL(rawHref, BASE);
+              if (!["http:", "https:"].includes(abs.protocol)) return null;
+              return "/api/proxy?url=" + encodeURIComponent(abs.toString());
+            } catch {
+              return null;
+            }
+          }
+          document.addEventListener("click", function(e) {
+            const a = e.target.closest("a[href]");
+            if (!a) return;
+            const href = a.getAttribute("href");
+            if (!href || href.startsWith("#") || href.startsWith("javascript:")) return;
+            const proxied = toProxy(href);
+            if (proxied) {
+              e.preventDefault();
+              try {
+                const abs = new URL(href, BASE).toString();
+                window.parent.postMessage({ type: "PROXY_NAVIGATE", url: abs, title: a.textContent.trim() || abs }, "*");
+              } catch {}
+              window.location.href = proxied;
+            }
+          }, true);
+          document.addEventListener("submit", function(e) {
+            const form = e.target;
+            if (!form || (form.method && form.method.toUpperCase() !== "GET")) return;
+            const action = form.getAttribute("action") || BASE;
+            try {
+              const abs = new URL(action, BASE);
+              const fd = new FormData(form);
+              for (const [k, v] of fd.entries()) {
+                abs.searchParams.set(k, String(v));
+              }
+              e.preventDefault();
+              window.parent.postMessage({ type: "PROXY_NAVIGATE", url: abs.toString(), title: abs.toString() }, "*");
+              window.location.href = "/api/proxy?url=" + encodeURIComponent(abs.toString());
+            } catch {}
+          }, true);
+        })();
+      <\/script>
+    `;
+
+    if (/<head[^>]*>/i.test(html)) {
+      html = html.replace(/<head[^>]*>/i, (m) => `${m}\n${injectedHead}`);
+    } else {
+      html = injectedHead + html;
+    }
+
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.status(upstream.status).send(html);
   } catch (err) {
-    return res.status(500).send("ページの取得に失敗しました。");
+    return res.status(502).send("対象サイトへの接続に失敗しました: " + (err?.message || "Unknown error"));
   }
 }
