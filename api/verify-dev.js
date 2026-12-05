@@ -5,7 +5,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const secret = process.env.DEV_PIN;
+  const secret = process.env.DEV_PIN || process.env.DEV_MODE_PIN;
   if (!secret) {
     return res.status(500).json({ error: "サーバー側に DEV_PIN が設定されていません。" });
   }
@@ -15,10 +15,9 @@ export default async function handler(req, res) {
     return res.status(401).json({ success: false, error: "PINコードが違います。" });
   }
 
-  // 15分間有効な署名付きトークンを発行（サーバーメモリに依存しない方式）
   const expiresStr = String(Date.now() + 15 * 60 * 1000);
   const sig = crypto
-    .createHmac("sha256", secret)
+    .createHmac("sha256", String(secret).trim())
     .update(expiresStr)
     .digest("hex");
 
