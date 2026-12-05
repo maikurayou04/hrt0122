@@ -5,9 +5,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const secret = process.env.DEV_PIN || process.env.DEV_MODE_PIN;
+  const secret = process.env.DEV_PIN || process.env.DEV_MODE_PIN || process.env.ADMIN_PIN;
   if (!secret) {
-    return res.status(500).json({ error: "サーバー側に DEV_PIN が設定されていません。" });
+    const devKeys = Object.keys(process.env).filter(k => k.includes("PIN") || k.includes("DEV"));
+    return res.status(500).json({
+      error: `PIN用環境変数が未設定です。(検出された関連キー: ${devKeys.join(", ") || "なし"})`
+    });
   }
 
   const pin = String(req.body?.pin || "").trim();
