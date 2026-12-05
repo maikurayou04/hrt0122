@@ -464,35 +464,66 @@ body.dark-mode {
           <div id="yt-results" style="display: grid; gap: 10px;"></div>
         </div>
 
-<!-- Google検索カード -->
-      <div class="card">
-        <h2>Google 検索</h2>
-        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-          <input id="custom-search-query" type="text" placeholder="キーワードを入力..." style="flex: 1; margin: 0;" />
-          <button id="custom-search-btn" type="button" style="margin: 0; white-space: nowrap;">検索</button>
+<!-- モード切替ボタンバー -->
+      <div class="card" style="padding: 12px 16px;">
+        <div class="btn-group" style="justify-content: space-between;">
+          <div class="btn-group">
+            <button type="button" class="tab-btn" data-target="tab-search">🔍 Google検索</button>
+            <button type="button" class="tab-btn secondary" data-target="tab-youtube">🎬 YouTube</button>
+            <button type="button" class="tab-btn secondary" data-target="tab-tools">📝 メモ・ファイル</button>
+          </div>
+          <button type="button" id="toggle-dev-panel-btn" class="secondary" style="font-size: 12px;">⚙️ Dev</button>
         </div>
-        <div id="custom-search-results" style="display: grid; gap: 10px;"></div>
       </div>
 
-      <!-- 開発者モードカード -->
-      <div class="card">
+      <!-- タブ1：Google検索（APIエラー回避・公式埋め込み版） -->
+      <div id="tab-search" class="card tab-content">
+        <h2>Google 検索</h2>
+        <script async src="https://cse.google.com/cse.js?cx=4413a5d9915ff4424"></script>
+        <div class="gcse-search"></div>
+      </div>
+
+      <!-- 開発者モード（Devボタンを押した時だけ開閉＆PIN認証で3つの機能を表示） -->
+      <div id="dev-panel-card" class="card hidden" style="border: 2px solid var(--primary);">
         <h2>⚙️ 開発者モード (Dev Mode)</h2>
         <div id="dev-locked-view">
-          <p style="font-size: 14px; color: var(--text-sub); margin-bottom: 10px;">PINコードを入力して開発者モードを有効にしてください。</p>
+          <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 10px;">PINコードを入力して隠し機能をアンロックします。</p>
           <div style="display: flex; gap: 8px;">
             <input id="dev-pin-input" type="password" placeholder="PINを入力" style="flex: 1; margin: 0;" />
-            <button id="dev-verify-btn" type="button" style="margin: 0; white-space: nowrap;">認証</button>
+            <button id="dev-verify-btn" type="button" style="margin: 0;">解除</button>
           </div>
         </div>
         <div id="dev-unlocked-view" class="hidden">
-          <p style="font-size: 14px; color: #1e8e3e; font-weight: 500; margin-bottom: 10px;">🔓 開発者モード有効中</p>
-          <button id="dev-lock-btn" type="button" class="secondary">ロックする</button>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-size: 13px; color: #1e8e3e; font-weight: bold;">🔓 開発者ツール有効中</span>
+            <button id="dev-lock-btn" type="button" class="secondary" style="padding: 4px 10px; font-size: 12px;">ロック</button>
+          </div>
+          <!-- 開発者モード限定の3つの機能 -->
+          <div style="display: grid; gap: 10px;">
+            <div style="padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
+              <strong>1. プロキシ / 接続モード切替</strong>
+              <div style="margin-top: 6px; display: flex; gap: 6px;">
+                <button type="button" class="secondary" onclick="alert('通常モードに切り替えました')">通常接続</button>
+                <button type="button" class="secondary" onclick="alert('プロキシ経由モードに切り替えました')">プロキシ経由</button>
+              </div>
+            </div>
+            <div style="padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
+              <strong>2. 隠しブックマーク</strong>
+              <div style="margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px;">
+                <a href="https://github.com/maikurayou04/hrt0122" target="_blank">GitHub リポジトリ</a> |
+                <a href="https://vercel.com/dashboard" target="_blank">Vercel 管理画面</a> |
+                <a href="https://supabase.com/dashboard" target="_blank">Supabase</a>
+              </div>
+            </div>
+            <div style="padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
+              <strong>3. システム診断・キャッシュクリア</strong>
+              <div style="margin-top: 6px;">
+                <button type="button" class="danger" style="padding: 6px 12px; font-size: 12px;" onclick="localStorage.clear(); alert('ローカルキャッシュを削除しました');">ローカルデータ初期化</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-    </div>
-
-  </div>
 
 
 
@@ -1135,51 +1166,34 @@ body.dark-mode {
         loadDeviceStatus();
       }
     });
-// ── Google検索機能（Vercel API経由） ──
-    const searchInputEl = document.getElementById("custom-search-query");
-    const searchBtnEl = document.getElementById("custom-search-btn");
-    const searchResultsEl = document.getElementById("custom-search-results");
+// ── ボタンによるタブ切り替え処理 ──
+const tabBtns = document.querySelectorAll(".tab-btn");
+const devPanelCard = document.getElementById("dev-panel-card");
+const toggleDevPanelBtn = document.getElementById("toggle-dev-panel-btn");
 
-    async function executeCustomSearch() {
-      const q = searchInputEl.value.trim();
-      if (!q) return;
+const allCards = document.querySelectorAll("#app-box > .card");
+tabBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    tabBtns.forEach(b => b.classList.add("secondary"));
+    btn.classList.remove("secondary");
 
-      searchResultsEl.innerHTML = "<p>検索中...</p>";
+    const target = btn.getAttribute("data-target");
+    document.getElementById("tab-search").classList.toggle("hidden", target !== "tab-search");
 
-      try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-        const data = await res.json();
-
-        if (!res.ok) {
-          searchResultsEl.innerHTML = `<p>検索エラー: ${escapeHtml(data.error || "取得できませんでした")}</p>`;
-          return;
-        }
-
-        if (!data.items || data.items.length === 0) {
-          searchResultsEl.innerHTML = "<p>検索結果が見つかりませんでした。</p>";
-          return;
-        }
-
-        searchResultsEl.innerHTML = "";
-        data.items.forEach((item) => {
-          const card = document.createElement("div");
-          card.style.cssText = "padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;";
-          card.innerHTML = `
-            <a href="${item.link}" target="_blank" style="font-size: 15px; color: var(--primary); text-decoration: none; font-weight: 500; display: block; margin-bottom: 4px;">${escapeHtml(item.title)}</a>
-            <div style="font-size: 12px; color: #1e8e3e; word-break: break-all; margin-bottom: 4px;">${escapeHtml(item.link)}</div>
-            <div style="font-size: 13px; color: var(--text-sub); line-height: 1.4;">${escapeHtml(item.snippet || "")}</div>
-          `;
-          searchResultsEl.appendChild(card);
-        });
-      } catch (err) {
-        searchResultsEl.innerHTML = "<p>通信エラーが発生しました。</p>";
+    allCards.forEach((card) => {
+      const title = card.querySelector("h2")?.textContent || "";
+      if (title.includes("YouTube")) {
+        card.classList.toggle("hidden", target !== "tab-youtube");
+      } else if (title.includes("メモ") || title.includes("ファイル")) {
+        card.classList.toggle("hidden", target !== "tab-tools");
       }
-    }
-
-    searchBtnEl.addEventListener("click", executeCustomSearch);
-    searchInputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") executeCustomSearch();
     });
+  });
+});
+
+toggleDevPanelBtn.addEventListener("click", () => {
+  devPanelCard.classList.toggle("hidden");
+});
 
     // ── 開発者モード（PIN認証）機能 ──
     const devPinInput = document.getElementById("dev-pin-input");
