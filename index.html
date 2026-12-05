@@ -23,9 +23,8 @@
   --text-sub: #5f6368;
   --border-color: #dadce0;
   --radius: 12px;
-} /* ←ここでいったん `:root` を閉じる */
+}
 
-/* ── ここにダークモードの色設定を置く ── */
 body.dark-mode {
   --bg-color: #121212;
   --card-bg: #1e1e1e;
@@ -33,8 +32,6 @@ body.dark-mode {
   --text-sub: #aaaabb;
   --border-color: #333333;
 }
-
-
 
     body {
 
@@ -53,8 +50,6 @@ body.dark-mode {
       box-sizing: border-box;
 
     }
-
-    /* ヘッダー風のバー */
 
     header {
 
@@ -109,8 +104,6 @@ body.dark-mode {
       padding: 16px;
 
     }
-
-    /* カードデザイン */
 
     .card {
 
@@ -246,7 +239,7 @@ body.dark-mode {
 
       padding: 12px 0;
 
-      border-bottom: 1px solid #f1f3f4;
+      border-bottom: 1px solid var(--border-color);
 
     }
 
@@ -288,7 +281,6 @@ body.dark-mode {
 
     }
 
-    /* ダークモード時の視認性調整（追加分） */
     body.dark-mode input[type="text"],
     body.dark-mode input[type="email"],
     body.dark-mode input[type="password"],
@@ -313,10 +305,6 @@ body.dark-mode {
 
 <body>
 
-
-
-  <!-- Classroom風ヘッダー -->
-
   <header>
 
     <h1>📚 マイダッシュボード</h1>
@@ -331,13 +319,9 @@ body.dark-mode {
 
   </header>
 
-
-
   <div class="container">
 
     <div id="status" class="status hidden"></div>
-
-
 
     <!-- ログイン画面 -->
 
@@ -353,12 +337,10 @@ body.dark-mode {
 
     </div>
 
-
-
-      <!-- アプリ本体 -->
+    <!-- アプリ本体 -->
     <div id="app-box" class="hidden">
 
-         <!-- スマホのステータスカード -->
+      <!-- スマホのステータスカード -->
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
           <h2 style="margin-bottom: 0;">📱 スマホのステータス</h2>
@@ -367,7 +349,6 @@ body.dark-mode {
         <div id="device-status-body" style="font-size: 14px; line-height: 1.8;">
           <p style="margin: 4px 0;"><strong>端末名:</strong> <span id="dev-name">読み込み中...</span></p>
           <p style="margin: 4px 0;"><strong>Wi-Fi:</strong> <span id="dev-wifi">--</span></p>
-          <!-- ▼ ここにバッテリーを追加 ▼ -->
           <p style="margin: 4px 0;"><strong>バッテリー:</strong> <span id="dev-battery">--</span>%</p>
           <p style="margin: 4px 0;"><strong>音量(着信):</strong> <span id="dev-ringer">--</span></p>
           <p style="margin: 4px 0;"><strong>空き容量:</strong> <span id="dev-storage">--</span></p>
@@ -376,95 +357,7 @@ body.dark-mode {
         </div>
       </div>
 
-
-      <!-- メモ作成・一覧カード -->
-
-      <div class="card">
-
-        <h2>メモ</h2>
-
-        <input id="note-title" type="text" placeholder="タイトル" />
-
-        <textarea id="note-content" rows="3" placeholder="メモの内容を入力..."></textarea>
-
-        <button id="add-note-btn">メモを保存</button>
-
-        <div id="notes-list" style="margin-top: 14px;"></div>
-
-      </div>
-
-
-
-      <!-- ファイル管理カード -->
-
-      <div class="card">
-
-        <h2>ファイルストレージ</h2>
-
-        <input id="file-input" type="file" />
-
-        <button id="upload-btn">アップロード</button>
-
-        <div id="files-list" style="margin-top: 14px;"></div>
-
-      </div>
-        <!-- YouTube検索＆再生カード -->
-<div class="card">
-  <h2>YouTube 検索</h2>
-
-
-      <!-- ★ここから追加：ダークモード・履歴・あとで見るボタン -->
-      <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
-        <button id="themeToggle" type="button" class="secondary" style="padding: 6px 12px; font-size: 13px;">🌙 ダークモード</button>
-        <button id="showHistoryBtn" type="button" class="secondary" style="padding: 6px 12px; font-size: 13px;">🕒 履歴</button>
-        <button id="showWatchLaterBtn" type="button" class="secondary" style="padding: 6px 12px; font-size: 13px;">📌 あとで見る</button>
-      </div>
-
-      <!-- 履歴やあとで見るの一覧が出る場所 -->
-      <div id="saved-list-wrap" style="display: none; margin-bottom: 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
-          <strong id="saved-list-title" style="font-size: 14px;">一覧</strong>
-          <div style="display: flex; gap: 6px;">
-            <button id="clearSavedListBtn" type="button" class="danger" style="padding: 4px 8px; font-size: 12px;">一括削除</button>
-            <button id="closeSavedList" type="button" class="secondary" style="padding: 4px 8px; font-size: 12px;">✕ 閉じる</button>
-          </div>
-        </div>
-        <div id="saved-list" style="display: grid; gap: 8px;"></div>
-      </div>
-      <!-- ★ここまで追加 -->
-
-      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-
-            <input
-              id="yt-query"
-              type="text"
-              placeholder="キーワードを入力..."
-              style="flex: 1; margin: 0;"
-            />
-            <button
-              id="yt-search-btn"
-              type="button"
-              style="margin: 0; white-space: nowrap;"
-            >
-              検索
-            </button>
-          </div>
-
-          <div id="yt-player-wrap" style="display: none; aspect-ratio: 16 / 9; margin-bottom: 14px;">
-            <iframe
-              id="yt-player"
-              width="100%"
-              height="100%"
-              style="border: 0; border-radius: 10px;"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </div>
-
-          <div id="yt-results" style="display: grid; gap: 10px;"></div>
-        </div>
-
-<!-- モード切替ボタンバー -->
+      <!-- モード切替ボタンバー -->
       <div class="card" style="padding: 12px 16px;">
         <div class="btn-group" style="justify-content: space-between;">
           <div class="btn-group">
@@ -476,66 +369,7 @@ body.dark-mode {
         </div>
       </div>
 
-      <!-- タブ1：Google検索・プロキシ切替・サイト内ブラウザ・履歴/ブックマーク -->
-      <div id="tab-search" class="card tab-content">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
-          <h2 style="margin-bottom: 0;">Google 検索 ＆ サイト内ブラウザ</h2>
-          <div class="btn-group" style="align-items: center;">
-            <button type="button" id="proxy-toggle-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">🛡️ プロキシ: OFF (通常接続)</button>
-            <button type="button" id="viewer-expand-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">⛶ 大画面拡大</button>
-          </div>
-        </div>
-
-        <!-- 検索履歴・閲覧履歴・ブックマーク表示バー -->
-        <div style="margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
-          <button type="button" id="btn-show-search-hist" class="secondary" style="padding: 5px 10px; font-size: 12px;">🔍 検索履歴</button>
-          <button type="button" id="btn-show-browse-hist" class="secondary" style="padding: 5px 10px; font-size: 12px;">🌐 閲覧履歴</button>
-          <button type="button" id="btn-show-bookmarks" class="secondary" style="padding: 5px 10px; font-size: 12px;">⭐ ブックマーク</button>
-          <button type="button" id="btn-add-bookmark" class="secondary" style="padding: 5px 10px; font-size: 12px;">＋ 現在のページをBM登録</button>
-        </div>
-
-        <!-- Supabase履歴・ブックマーク一覧パネル -->
-        <div id="sb-history-panel" class="hidden" style="margin-bottom: 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <strong id="sb-history-title" style="font-size: 13px;">履歴一覧</strong>
-            <button type="button" id="btn-close-sb-history" class="secondary" style="padding: 3px 8px; font-size: 11px;">✕ 閉じる</button>
-          </div>
-          <div id="sb-history-list" style="display: grid; gap: 6px; max-height: 220px; overflow-y: auto;"></div>
-        </div>
-
-        <!-- 検索窓 ＆ 直接URL入力バー -->
-        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-          <input id="web-search-input" type="text" placeholder="検索キーワード または URL (https://...) を入力" style="flex: 1; margin: 0;" />
-          <button id="web-search-btn" type="button" style="margin: 0; white-space: nowrap;">検索 / 開く</button>
-        </div>
-
-        <!-- 公式CSE埋め込み検索（予備・切替用） -->
-        <details style="margin-bottom: 12px; font-size: 12px; color: var(--text-sub);">
-          <summary style="cursor: pointer; padding: 4px 0;">Google埋め込み検索ボックスを使う場合はこちらを展開</summary>
-          <div style="margin-top: 6px;">
-            <script async src="https://cse.google.com/cse.js?cx=4413a5d9915ff4424"></script>
-            <div class="gcse-search"></div>
-          </div>
-        </details>
-
-        <!-- 検索結果一覧（クリックするとサイト内ビューアで開く） -->
-        <div id="web-search-results" style="display: grid; gap: 8px; margin-bottom: 14px;"></div>
-
-        <!-- サイト内Webビューア（iframe） -->
-        <div id="inapp-viewer-wrap" class="hidden" style="border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--card-bg);">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0,0,0,0.04); border-bottom: 1px solid var(--border-color); font-size: 12px;">
-            <span id="viewer-current-url" style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-sub);"></span>
-            <div class="btn-group">
-              <button type="button" id="viewer-reload-btn" class="secondary" style="padding: 4px 8px; font-size: 11px;">🔄 再読込</button>
-              <button type="button" id="viewer-fullscreen-exit" class="secondary hidden" style="padding: 4px 8px; font-size: 11px;">🗗 元のサイズに戻す</button>
-              <button type="button" id="viewer-close-btn" class="danger" style="padding: 4px 8px; font-size: 11px;">✕ 閉じる</button>
-            </div>
-          </div>
-          <iframe id="inapp-viewer-frame" style="width: 100%; height: 480px; border: 0; background: #fff;" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
-        </div>
-      </div>
-
-      <!-- 開発者モード（PIN認証＋15分自動ロック＋サイト内完結3タブ：AIチャット / GitHub / Supabase） -->
+      <!-- 開発者モード（PIN認証＋15分自動ロック＋サイト内完結3タブ） -->
       <div id="dev-panel-card" class="card hidden" style="border: 2px solid var(--primary);">
         <h2>⚙️ 開発者モード (Dev Mode)</h2>
         <div id="dev-locked-view">
@@ -551,7 +385,6 @@ body.dark-mode {
             <button id="dev-lock-btn" type="button" class="secondary" style="padding: 4px 10px; font-size: 12px;">🔒 ロック</button>
           </div>
 
-          <!-- Dev Mode 3タブ切替ボタン -->
           <div class="btn-group" style="margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
             <button type="button" class="dev-tab-btn" data-devtab="dev-tab-ai" style="padding: 6px 14px; font-size: 13px;">🤖 AIチャット</button>
             <button type="button" class="dev-tab-btn secondary" data-devtab="dev-tab-github" style="padding: 6px 14px; font-size: 13px;">🐙 GitHub</button>
@@ -569,7 +402,7 @@ body.dark-mode {
             </div>
           </div>
 
-          <!-- Devタブ2：GitHub（サイト内リポジトリ＆コミット確認） -->
+          <!-- Devタブ2：GitHub -->
           <div id="dev-tab-github" class="dev-tab-pane hidden">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <strong style="font-size: 14px;">リポジトリ情報・最新コミット</strong>
@@ -580,15 +413,15 @@ body.dark-mode {
             </div>
           </div>
 
-          <!-- Devタブ3：Supabase（サイト内データベース管理） -->
+          <!-- Devタブ3：Supabase（実際のテーブル名に完全対応） -->
           <div id="dev-tab-supabase" class="dev-tab-pane hidden">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
               <div class="btn-group">
                 <button type="button" class="secondary sb-table-btn" data-table="notes" style="padding: 4px 10px; font-size: 12px;">notes</button>
                 <button type="button" class="secondary sb-table-btn" data-table="search_history" style="padding: 4px 10px; font-size: 12px;">search_history</button>
-                <button type="button" class="secondary sb-table-btn" data-table="browse_history" style="padding: 4px 10px; font-size: 12px;">browse_history</button>
-                <button type="button" class="secondary sb-table-btn" data-table="user_bookmarks" style="padding: 4px 10px; font-size: 12px;">user_bookmarks</button>
-                <button type="button" class="secondary sb-table-btn" data-table="ai_chats" style="padding: 4px 10px; font-size: 12px;">ai_chats</button>
+                <button type="button" class="secondary sb-table-btn" data-table="browsing_history" style="padding: 4px 10px; font-size: 12px;">browsing_history</button>
+                <button type="button" class="secondary sb-table-btn" data-table="bookmarks" style="padding: 4px 10px; font-size: 12px;">bookmarks</button>
+                <button type="button" class="secondary sb-table-btn" data-table="ai_chat_history" style="padding: 4px 10px; font-size: 12px;">ai_chat_history</button>
               </div>
             </div>
             <div id="sb-admin-box" style="font-size: 12px; max-height: 320px; overflow-y: auto; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
@@ -598,7 +431,141 @@ body.dark-mode {
         </div>
       </div>
 
+      <!-- タブ1：Google検索・プロキシ切替・サイト内ブラウザ・履歴/ブックマーク -->
+      <div id="tab-search" class="card tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+          <h2 style="margin-bottom: 0;">Google 検索 ＆ サイト内ブラウザ</h2>
+          <div class="btn-group" style="align-items: center;">
+            <button type="button" id="proxy-toggle-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">🛡️ プロキシ: OFF (通常接続)</button>
+            <button type="button" id="viewer-expand-btn" class="secondary" style="padding: 6px 12px; font-size: 12px;">⛶ 大画面拡大</button>
+          </div>
+        </div>
 
+        <div style="margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" id="btn-show-search-hist" class="secondary" style="padding: 5px 10px; font-size: 12px;">🔍 検索履歴</button>
+          <button type="button" id="btn-show-browse-hist" class="secondary" style="padding: 5px 10px; font-size: 12px;">🌐 閲覧履歴</button>
+          <button type="button" id="btn-show-bookmarks" class="secondary" style="padding: 5px 10px; font-size: 12px;">⭐ ブックマーク</button>
+          <button type="button" id="btn-add-bookmark" class="secondary" style="padding: 5px 10px; font-size: 12px;">＋ 現在のページをBM登録</button>
+        </div>
+
+        <div id="sb-history-panel" class="hidden" style="margin-bottom: 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong id="sb-history-title" style="font-size: 13px;">履歴一覧</strong>
+            <button type="button" id="btn-close-sb-history" class="secondary" style="padding: 3px 8px; font-size: 11px;">✕ 閉じる</button>
+          </div>
+          <div id="sb-history-list" style="display: grid; gap: 6px; max-height: 220px; overflow-y: auto;"></div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <input id="web-search-input" type="text" placeholder="検索キーワード または URL (https://...) を入力" style="flex: 1; margin: 0;" />
+          <button id="web-search-btn" type="button" style="margin: 0; white-space: nowrap;">検索 / 開く</button>
+        </div>
+
+        <details style="margin-bottom: 12px; font-size: 12px; color: var(--text-sub);">
+          <summary style="cursor: pointer; padding: 4px 0;">Google埋め込み検索ボックスを使う場合はこちらを展開</summary>
+          <div style="margin-top: 6px;">
+            <script async src="https://cse.google.com/cse.js?cx=4413a5d9915ff4424"></script>
+            <div class="gcse-search"></div>
+          </div>
+        </details>
+
+        <div id="web-search-results" style="display: grid; gap: 8px; margin-bottom: 14px;"></div>
+
+        <div id="inapp-viewer-wrap" class="hidden" style="border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--card-bg);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0,0,0,0.04); border-bottom: 1px solid var(--border-color); font-size: 12px;">
+            <span id="viewer-current-url" style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-sub);"></span>
+            <div class="btn-group">
+              <button type="button" id="viewer-reload-btn" class="secondary" style="padding: 4px 8px; font-size: 11px;">🔄 再読込</button>
+              <button type="button" id="viewer-fullscreen-exit" class="secondary hidden" style="padding: 4px 8px; font-size: 11px;">🗗 元のサイズに戻す</button>
+              <button type="button" id="viewer-close-btn" class="danger" style="padding: 4px 8px; font-size: 11px;">✕ 閉じる</button>
+            </div>
+          </div>
+          <iframe id="inapp-viewer-frame" style="width: 100%; height: 480px; border: 0; background: #fff;" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+        </div>
+      </div>
+
+      <!-- タブ2：YouTube検索＆再生カード（初期非表示） -->
+      <div class="card hidden">
+        <h2>YouTube 検索</h2>
+
+        <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="themeToggle" type="button" class="secondary" style="padding: 6px 12px; font-size: 13px;">🌙 ダークモード</button>
+          <button id="showHistoryBtn" type="button" class="secondary" style="padding: 6px 12px; font-size: 13px;">🕒 履歴</button>
+          <button id="showWatchLaterBtn" type="button" class="secondary" style="padding: 6px 12px; font-size: 13px;">📌 あとで見る</button>
+        </div>
+
+        <div id="saved-list-wrap" style="display: none; margin-bottom: 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+            <strong id="saved-list-title" style="font-size: 14px;">一覧</strong>
+            <div style="display: flex; gap: 6px;">
+              <button id="clearSavedListBtn" type="button" class="danger" style="padding: 4px 8px; font-size: 12px;">一括削除</button>
+              <button id="closeSavedList" type="button" class="secondary" style="padding: 4px 8px; font-size: 12px;">✕ 閉じる</button>
+            </div>
+          </div>
+          <div id="saved-list" style="display: grid; gap: 8px;"></div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <input
+            id="yt-query"
+            type="text"
+            placeholder="キーワードを入力..."
+            style="flex: 1; margin: 0;"
+          />
+          <button
+            id="yt-search-btn"
+            type="button"
+            style="margin: 0; white-space: nowrap;"
+          >
+            検索
+          </button>
+        </div>
+
+        <div id="yt-player-wrap" style="display: none; aspect-ratio: 16 / 9; margin-bottom: 14px;">
+          <iframe
+            id="yt-player"
+            width="100%"
+            height="100%"
+            style="border: 0; border-radius: 10px;"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div id="yt-results" style="display: grid; gap: 10px;"></div>
+      </div>
+
+      <!-- タブ3：メモ作成・一覧カード（初期非表示） -->
+      <div class="card hidden">
+
+        <h2>メモ</h2>
+
+        <input id="note-title" type="text" placeholder="タイトル" />
+
+        <textarea id="note-content" rows="3" placeholder="メモの内容を入力..."></textarea>
+
+        <button id="add-note-btn">メモを保存</button>
+
+        <div id="notes-list" style="margin-top: 14px;"></div>
+
+      </div>
+
+      <!-- タブ3：ファイル管理カード（初期非表示） -->
+      <div class="card hidden">
+
+        <h2>ファイルストレージ</h2>
+
+        <input id="file-input" type="file" />
+
+        <button id="upload-btn">アップロード</button>
+
+        <div id="files-list" style="margin-top: 14px;"></div>
+
+      </div>
+
+    </div>
+
+  </div>
 
   <script>
 
@@ -608,15 +575,11 @@ body.dark-mode {
 
     const BUCKET = "user-files";
 
-
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 
       auth: { persistSession: true, autoRefreshToken: true }
 
     });
-
-
 
     const statusEl = document.getElementById("status");
 
@@ -632,11 +595,7 @@ body.dark-mode {
 
     const filesList = document.getElementById("files-list");
 
-
-
     let currentUser = null;
-
-
 
     function setStatus(msg) {
 
@@ -656,8 +615,6 @@ body.dark-mode {
 
     }
 
-
-
     document.getElementById("login-btn").addEventListener("click", async () => {
 
       const email = document.getElementById("email").value.trim();
@@ -674,15 +631,11 @@ body.dark-mode {
 
     });
 
-
-
     document.getElementById("logout-btn").addEventListener("click", async () => {
 
       await sb.auth.signOut();
 
     });
-
-
 
     document.getElementById("add-note-btn").addEventListener("click", async () => {
 
@@ -714,8 +667,6 @@ body.dark-mode {
 
     });
 
-
-
     async function loadNotes() {
 
       const { data, error } = await sb
@@ -728,19 +679,15 @@ body.dark-mode {
 
       if (error) return setStatus("メモ読込エラー: " + error.message);
 
-
-
       notesList.innerHTML = "";
 
       if (!data || data.length === 0) {
 
-        notesList.innerHTML = '<div style="color:#5f6368;font-size:14px;padding:8px 0;">メモはまだありません</div>';
+        notesList.innerHTML = '<div style="color:var(--text-sub);font-size:14px;padding:8px 0;">メモはまだありません</div>';
 
         return;
 
       }
-
-
 
       data.forEach((n) => {
 
@@ -752,9 +699,9 @@ body.dark-mode {
 
           <div style="flex:1; word-break: break-all;">
 
-            <strong style="font-size:15px; color:#202124;">${escapeHtml(n.title)}</strong>
+            <strong style="font-size:15px; color:var(--text-main);">${escapeHtml(n.title)}</strong>
 
-            <div style="white-space:pre-wrap; color:#5f6368; font-size:14px; margin-top:4px;">${escapeHtml(n.content)}</div>
+            <div style="white-space:pre-wrap; color:var(--text-sub); font-size:14px; margin-top:4px;">${escapeHtml(n.content)}</div>
 
           </div>
 
@@ -784,8 +731,6 @@ body.dark-mode {
 
     }
 
-
-
     document.getElementById("upload-btn").addEventListener("click", async () => {
 
       if (!currentUser) return;
@@ -810,8 +755,6 @@ body.dark-mode {
 
     });
 
-
-
     async function loadFiles() {
 
       if (!currentUser) return;
@@ -824,21 +767,17 @@ body.dark-mode {
 
       if (error) return setStatus("ファイル一覧エラー: " + error.message);
 
-
-
       filesList.innerHTML = "";
 
       const validFiles = (data || []).filter((f) => f.name !== ".emptyFolderPlaceholder");
 
       if (validFiles.length === 0) {
 
-        filesList.innerHTML = '<div style="color:#5f6368;font-size:14px;padding:8px 0;">ファイルはまだありません</div>';
+        filesList.innerHTML = '<div style="color:var(--text-sub);font-size:14px;padding:8px 0;">ファイルはまだありません</div>';
 
         return;
 
       }
-
-
 
       validFiles.forEach((f) => {
 
@@ -850,7 +789,7 @@ body.dark-mode {
 
         div.innerHTML = `
 
-          <span style="word-break: break-all; flex:1; font-size:14px; color:#202124;">${escapeHtml(f.name)}</span>
+          <span style="word-break: break-all; flex:1; font-size:14px; color:var(--text-main);">${escapeHtml(f.name)}</span>
 
           <div class="btn-group">
 
@@ -870,8 +809,6 @@ body.dark-mode {
 
         const delBtn = div.querySelector(".btn-del");
 
-
-
         openBtn.addEventListener("click", async () => {
 
           const { data: signed, error: urlErr } = await sb.storage
@@ -886,8 +823,6 @@ body.dark-mode {
 
         });
 
-
-
         downloadBtn.addEventListener("click", async () => {
 
           const { data: signed, error: urlErr } = await sb.storage
@@ -901,8 +836,6 @@ body.dark-mode {
           else window.open(signed.signedUrl, "_blank");
 
         });
-
-
 
         delBtn.addEventListener("click", async () => {
 
@@ -926,8 +859,6 @@ body.dark-mode {
 
     }
 
-
-
     function escapeHtml(str) {
 
       return String(str).replace(/[&<>"']/g, (m) => ({
@@ -937,8 +868,6 @@ body.dark-mode {
       }[m]));
 
     }
-
-
 
     sb.auth.onAuthStateChange(async (_event, session) => {
 
@@ -969,216 +898,214 @@ body.dark-mode {
       }
 
     });
-      const YT_API_KEY = "AIzaSyDJtY2Bx-lGDt5h_JcQZ4WyI-4i2KseCtQ";
 
-      const ytInputEl = document.getElementById("yt-query");
-      const ytBtnEl = document.getElementById("yt-search-btn");
-      const ytResultsEl = document.getElementById("yt-results");
-      const ytPlayerWrapEl = document.getElementById("yt-player-wrap");
-      const ytPlayerEl = document.getElementById("yt-player");
+    const YT_API_KEY = "AIzaSyDJtY2Bx-lGDt5h_JcQZ4WyI-4i2KseCtQ";
 
-      function escapeYtHtml(str) {
-        return str
-          .replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;");
-      }
+    const ytInputEl = document.getElementById("yt-query");
+    const ytBtnEl = document.getElementById("yt-search-btn");
+    const ytResultsEl = document.getElementById("yt-results");
+    const ytPlayerWrapEl = document.getElementById("yt-player-wrap");
+    const ytPlayerEl = document.getElementById("yt-player");
 
-      async function searchYouTube() {
-        const q = ytInputEl.value.trim();
-        if (!q) return;
+    function escapeYtHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
 
-        ytResultsEl.innerHTML = "<p>検索中...</p>";
+    async function searchYouTube() {
+      const q = ytInputEl.value.trim();
+      if (!q) return;
 
-        const url = new URL("https://www.googleapis.com/youtube/v3/search");
-        url.searchParams.set("part", "snippet");
-        url.searchParams.set("type", "video");
-        url.searchParams.set("maxResults", "6");
-        url.searchParams.set("q", q);
-        url.searchParams.set("key", YT_API_KEY);
+      ytResultsEl.innerHTML = "<p>検索中...</p>";
 
-        try {
-          const res = await fetch(url);
-          const data = await res.json();
+      const url = new URL("https://www.googleapis.com/youtube/v3/search");
+      url.searchParams.set("part", "snippet");
+      url.searchParams.set("type", "video");
+      url.searchParams.set("maxResults", "6");
+      url.searchParams.set("q", q);
+      url.searchParams.set("key", YT_API_KEY);
 
-          if (!res.ok) {
-            ytResultsEl.innerHTML = `<p>検索エラー: ${escapeYtHtml(data.error?.message || "取得できませんでした")}</p>`;
-            return;
-          }
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
 
-          if (!data.items || data.items.length === 0) {
-            ytResultsEl.innerHTML = "<p>動画が見つかりませんでした。</p>";
-            return;
-          }
+        if (!res.ok) {
+          ytResultsEl.innerHTML = `<p>検索エラー: ${escapeYtHtml(data.error?.message || "取得できませんでした")}</p>`;
+          return;
+        }
 
-          ytResultsEl.innerHTML = "";
-          data.items.forEach((item) => {
-            const videoId = item.id?.videoId;
-            const title = item.snippet?.title || "タイトルなし";
-            const thumb = item.snippet?.thumbnails?.medium?.url || "";
-            if (!videoId) return;
+        if (!data.items || data.items.length === 0) {
+          ytResultsEl.innerHTML = "<p>動画が見つかりませんでした。</p>";
+          return;
+        }
 
-            const card = document.createElement("div");
-            card.style.cssText =
-              "display:flex; gap:10px; align-items:center; padding:8px; border:1px solid var(--border-color); border-radius:8px; cursor:pointer;";
-            card.innerHTML = `
-              <img src="${thumb}" alt="" style="width:120px; aspect-ratio:16/9; object-fit:cover; border-radius:6px; flex-shrink:0;" />
-              <div style="flex:1; font-size:14px; line-height:1.4;">${escapeYtHtml(title)}</div>
-              <button type="button" class="secondary btn-watch-later" style="padding:6px 10px; font-size:12px; flex-shrink:0;">📌 あとで見る</button>
-            `;
+        ytResultsEl.innerHTML = "";
+        data.items.forEach((item) => {
+          const videoId = item.id?.videoId;
+          const title = item.snippet?.title || "タイトルなし";
+          const thumb = item.snippet?.thumbnails?.medium?.url || "";
+          if (!videoId) return;
 
-            card.querySelector(".btn-watch-later").addEventListener("click", (e) => {
-              e.stopPropagation();
-              addToWatchLater(videoId, title);
-            });
+          const card = document.createElement("div");
+          card.style.cssText =
+            "display:flex; gap:10px; align-items:center; padding:8px; border:1px solid var(--border-color); border-radius:8px; cursor:pointer;";
+          card.innerHTML = `
+            <img src="${thumb}" alt="" style="width:120px; aspect-ratio:16/9; object-fit:cover; border-radius:6px; flex-shrink:0;" />
+            <div style="flex:1; font-size:14px; line-height:1.4;">${escapeYtHtml(title)}</div>
+            <button type="button" class="secondary btn-watch-later" style="padding:6px 10px; font-size:12px; flex-shrink:0;">📌 あとで見る</button>
+          `;
 
-            card.addEventListener("click", () => {
-              ytPlayerEl.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
-              ytPlayerWrapEl.style.display = "block";
-              ytPlayerWrapEl.scrollIntoView({behavior: "smooth", block: "nearest"});
-              addToHistory(videoId, title); // ★ここで履歴に自動保存！
-            });
-
-
-            ytResultsEl.appendChild(card);
+          card.querySelector(".btn-watch-later").addEventListener("click", (e) => {
+            e.stopPropagation();
+            addToWatchLater(videoId, title);
           });
-        } catch (err) {
-          ytResultsEl.innerHTML = "<p>通信エラーが発生しました。</p>";
-        }
+
+          card.addEventListener("click", () => {
+            ytPlayerEl.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
+            ytPlayerWrapEl.style.display = "block";
+            ytPlayerWrapEl.scrollIntoView({behavior: "smooth", block: "nearest"});
+            addToHistory(videoId, title);
+          });
+
+          ytResultsEl.appendChild(card);
+        });
+      } catch (err) {
+        ytResultsEl.innerHTML = "<p>通信エラーが発生しました。</p>";
+      }
+    }
+
+    ytBtnEl.addEventListener("click", searchYouTube);
+    ytInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchYouTube();
+    });
+
+    function getSavedVideos(key) {
+      return JSON.parse(localStorage.getItem(key)) || [];
+    }
+    function saveVideo(key, videoId, title) {
+      let list = getSavedVideos(key);
+      list = list.filter(item => item.id !== videoId);
+      list.unshift({ id: videoId, title: title });
+      if (list.length > 20) list.pop();
+      localStorage.setItem(key, JSON.stringify(list));
+      if (activeListKey === key) renderSavedList(key);
+    }
+    function addToHistory(videoId, title) {
+      saveVideo('watch_history', videoId, title);
+    }
+    function addToWatchLater(videoId, title) {
+      saveVideo('watch_later', videoId, title);
+      alert('「あとで見る」に追加しました！');
+    }
+
+    const themeToggleBtn = document.getElementById("themeToggle");
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+      themeToggleBtn.textContent = isDark ? "☀️ ライトモード" : "🌙 ダークモード";
+    }
+    applyTheme(localStorage.getItem("dashboard_dark_mode") === "true");
+
+    themeToggleBtn.addEventListener("click", () => {
+      const nextDark = !document.body.classList.contains("dark-mode");
+      localStorage.setItem("dashboard_dark_mode", String(nextDark));
+      applyTheme(nextDark);
+    });
+
+    const savedListWrap = document.getElementById("saved-list-wrap");
+    const savedListTitle = document.getElementById("saved-list-title");
+    const savedListEl = document.getElementById("saved-list");
+    const showHistoryBtn = document.getElementById("showHistoryBtn");
+    const showWatchLaterBtn = document.getElementById("showWatchLaterBtn");
+    const clearSavedListBtn = document.getElementById("clearSavedListBtn");
+    const closeSavedListBtn = document.getElementById("closeSavedList");
+
+    let activeListKey = null;
+
+    function renderSavedList(key) {
+      activeListKey = key;
+      savedListTitle.textContent = key === "watch_history" ? "🕒 視聴履歴" : "📌 あとで見る";
+      savedListWrap.style.display = "block";
+
+      const list = getSavedVideos(key);
+      savedListEl.innerHTML = "";
+
+      if (list.length === 0) {
+        clearSavedListBtn.style.display = "none";
+        savedListEl.innerHTML = `<div style="font-size:13px; color:var(--text-sub); padding:4px 0;">保存されている動画はありません</div>`;
+        return;
       }
 
-      ytBtnEl.addEventListener("click", searchYouTube);
-      ytInputEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") searchYouTube();
+      clearSavedListBtn.style.display = "inline-block";
+
+      list.forEach((item) => {
+        const row = document.createElement("div");
+        row.style.cssText =
+          "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--border-color); border-radius:6px;";
+
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = item.title;
+        titleSpan.style.cssText =
+          "flex:1; font-size:13px; cursor:pointer; word-break:break-all;";
+        titleSpan.addEventListener("click", () => {
+          ytPlayerEl.src = `https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1`;
+          ytPlayerWrapEl.style.display = "block";
+          ytPlayerWrapEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if (key !== "watch_history") {
+            addToHistory(item.id, item.title);
+          }
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "削除";
+        delBtn.style.cssText = "padding:4px 8px; font-size:12px; flex-shrink:0;";
+        delBtn.addEventListener("click", () => {
+          const updated = getSavedVideos(key).filter((v) => v.id !== item.id);
+          localStorage.setItem(key, JSON.stringify(updated));
+          renderSavedList(key);
+        });
+
+        row.appendChild(titleSpan);
+        row.appendChild(delBtn);
+        savedListEl.appendChild(row);
       });
-  // ── 視聴履歴とあとで見るの保存機能 ──
-  function getSavedVideos(key) {
-    return JSON.parse(localStorage.getItem(key)) || [];
-  }
-  function saveVideo(key, videoId, title) {
-    let list = getSavedVideos(key);
-    list = list.filter(item => item.id !== videoId);
-    list.unshift({ id: videoId, title: title });
-    if (list.length > 20) list.pop();
-    localStorage.setItem(key, JSON.stringify(list));
-    if (activeListKey === key) renderSavedList(key);
-  }
-  function addToHistory(videoId, title) {
-    saveVideo('watch_history', videoId, title);
-  }
-  function addToWatchLater(videoId, title) {
-    saveVideo('watch_later', videoId, title);
-    alert('「あとで見る」に追加しました！');
-  }
-
- // ── ダークモード切り替え機能 ──
-  const themeToggleBtn = document.getElementById("themeToggle");
-  function applyTheme(isDark) {
-    document.body.classList.toggle("dark-mode", isDark);
-    themeToggleBtn.textContent = isDark ? "☀️ ライトモード" : "🌙 ダークモード";
-  }
-  applyTheme(localStorage.getItem("dashboard_dark_mode") === "true");
-
-  themeToggleBtn.addEventListener("click", () => {
-    const nextDark = !document.body.classList.contains("dark-mode");
-    localStorage.setItem("dashboard_dark_mode", String(nextDark));
-    applyTheme(nextDark);
-  });
-
-  // ── 履歴・あとで見るの一覧表示・個別削除・一括削除機能 ──
-  const savedListWrap = document.getElementById("saved-list-wrap");
-  const savedListTitle = document.getElementById("saved-list-title");
-  const savedListEl = document.getElementById("saved-list");
-  const showHistoryBtn = document.getElementById("showHistoryBtn");
-  const showWatchLaterBtn = document.getElementById("showWatchLaterBtn");
-  const clearSavedListBtn = document.getElementById("clearSavedListBtn");
-  const closeSavedListBtn = document.getElementById("closeSavedList");
-
-  let activeListKey = null;
-
-  function renderSavedList(key) {
-    activeListKey = key;
-    savedListTitle.textContent = key === "watch_history" ? "🕒 視聴履歴" : "📌 あとで見る";
-    savedListWrap.style.display = "block";
-
-    const list = getSavedVideos(key);
-    savedListEl.innerHTML = "";
-
-    if (list.length === 0) {
-      clearSavedListBtn.style.display = "none";
-      savedListEl.innerHTML = `<div style="font-size:13px; color:var(--text-sub); padding:4px 0;">保存されている動画はありません</div>`;
-      return;
     }
 
-    clearSavedListBtn.style.display = "inline-block";
-
-    list.forEach((item) => {
-      const row = document.createElement("div");
-      row.style.cssText =
-        "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--border-color); border-radius:6px;";
-
-      const titleSpan = document.createElement("span");
-      titleSpan.textContent = item.title;
-      titleSpan.style.cssText =
-        "flex:1; font-size:13px; cursor:pointer; word-break:break-all;";
-      titleSpan.addEventListener("click", () => {
-        ytPlayerEl.src = `https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1`;
-        ytPlayerWrapEl.style.display = "block";
-        ytPlayerWrapEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        if (key !== "watch_history") {
-          addToHistory(item.id, item.title);
-        }
-      });
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "danger";
-      delBtn.textContent = "削除";
-      delBtn.style.cssText = "padding:4px 8px; font-size:12px; flex-shrink:0;";
-      delBtn.addEventListener("click", () => {
-        const updated = getSavedVideos(key).filter((v) => v.id !== item.id);
-        localStorage.setItem(key, JSON.stringify(updated));
-        renderSavedList(key);
-      });
-
-      row.appendChild(titleSpan);
-      row.appendChild(delBtn);
-      savedListEl.appendChild(row);
+    showHistoryBtn.addEventListener("click", () => {
+      if (savedListWrap.style.display === "block" && activeListKey === "watch_history") {
+        savedListWrap.style.display = "none";
+        activeListKey = null;
+      } else {
+        renderSavedList("watch_history");
+      }
     });
-  }
 
-  showHistoryBtn.addEventListener("click", () => {
-    if (savedListWrap.style.display === "block" && activeListKey === "watch_history") {
+    showWatchLaterBtn.addEventListener("click", () => {
+      if (savedListWrap.style.display === "block" && activeListKey === "watch_later") {
+        savedListWrap.style.display = "none";
+        activeListKey = null;
+      } else {
+        renderSavedList("watch_later");
+      }
+    });
+
+    clearSavedListBtn.addEventListener("click", () => {
+      if (!activeListKey) return;
+      const label = activeListKey === "watch_history" ? "視聴履歴" : "あとで見る";
+      if (!confirm(`${label}をすべて削除しますか？`)) return;
+      localStorage.removeItem(activeListKey);
+      renderSavedList(activeListKey);
+    });
+
+    closeSavedListBtn.addEventListener("click", () => {
       savedListWrap.style.display = "none";
       activeListKey = null;
-    } else {
-      renderSavedList("watch_history");
-    }
-  });
+    });
 
-  showWatchLaterBtn.addEventListener("click", () => {
-    if (savedListWrap.style.display === "block" && activeListKey === "watch_later") {
-      savedListWrap.style.display = "none";
-      activeListKey = null;
-    } else {
-      renderSavedList("watch_later");
-    }
-  });
-
-  clearSavedListBtn.addEventListener("click", () => {
-    if (!activeListKey) return;
-    const label = activeListKey === "watch_history" ? "視聴履歴" : "あとで見る";
-    if (!confirm(`${label}をすべて削除しますか？`)) return;
-    localStorage.removeItem(activeListKey);
-    renderSavedList(activeListKey);
-  });
-
-  closeSavedListBtn.addEventListener("click", () => {
-    savedListWrap.style.display = "none";
-    activeListKey = null;
-  });
-       // ── スマホのステータス取得機能 ──
     async function loadDeviceStatus() {
       const nameEl = document.getElementById("dev-name");
       const wifiEl = document.getElementById("dev-wifi");
@@ -1203,18 +1130,9 @@ body.dark-mode {
         const latest = data[0];
         if (nameEl) nameEl.textContent = latest.device_name || "不明";
         if (wifiEl) wifiEl.textContent = latest.wifi_status || "未接続";
-        
-        // ▼ MacroDroidが送っている名前に合わせました ▼
-        if (batteryEl) {
-          batteryEl.textContent = latest.battery ?? "--";
-        }
-        if (ringerEl) {
-          ringerEl.textContent = latest.vol_ring ?? "--";
-        }
-        if (storageEl) {
-          storageEl.textContent = latest.storage_free ?? "--";
-        }
-
+        if (batteryEl) batteryEl.textContent = latest.battery ?? "--";
+        if (ringerEl) ringerEl.textContent = latest.vol_ring ?? "--";
+        if (storageEl) storageEl.textContent = latest.storage_free ?? "--";
         if (notifEl) notifEl.textContent = latest.last_notification || "なし";
         if (timeEl) timeEl.textContent = new Date().toLocaleTimeString("ja-JP");
       } else {
@@ -1222,557 +1140,561 @@ body.dark-mode {
       }
     }
 
-
-
-    // ログインしたときに自動でステータスも読み込む
-    const originalAuthStateChange = sb.auth.onAuthStateChange;
     sb.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) {
-        // ログイン成功時にステータスを読み込む
         setTimeout(loadDeviceStatus, 500);
       }
     });
 
-    // 🔄 更新ボタンのクリックイベント
     document.addEventListener("click", (e) => {
       if (e.target && e.target.id === "refresh-device-btn") {
         loadDeviceStatus();
       }
     });
-// ── ボタンによるタブ切り替え処理 ──
-const tabBtns = document.querySelectorAll(".tab-btn");
-const devPanelCard = document.getElementById("dev-panel-card");
-const toggleDevPanelBtn = document.getElementById("toggle-dev-panel-btn");
 
-const allCards = document.querySelectorAll("#app-box > .card");
-tabBtns.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    tabBtns.forEach(b => b.classList.add("secondary"));
-    btn.classList.remove("secondary");
+    // ── タブ切り替え処理 ──
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const devPanelCard = document.getElementById("dev-panel-card");
+    const toggleDevPanelBtn = document.getElementById("toggle-dev-panel-btn");
 
-    const target = btn.getAttribute("data-target");
-    document.getElementById("tab-search").classList.toggle("hidden", target !== "tab-search");
+    const allCards = document.querySelectorAll("#app-box > .card");
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.add("secondary"));
+        btn.classList.remove("secondary");
 
-    allCards.forEach((card) => {
-      const title = card.querySelector("h2")?.textContent || "";
-      if (title.includes("YouTube")) {
-        card.classList.toggle("hidden", target !== "tab-youtube");
-      } else if (title.includes("メモ") || title.includes("ファイル")) {
-        card.classList.toggle("hidden", target !== "tab-tools");
-      }
-    });
-  });
-});
+        const target = btn.getAttribute("data-target");
+        document.getElementById("tab-search").classList.toggle("hidden", target !== "tab-search");
 
-toggleDevPanelBtn.addEventListener("click", () => {
-  devPanelCard.classList.toggle("hidden");
-});
-
-// ── プロキシ切替・サイト内Webビューア・大画面拡大・Supabase履歴/BM保存 ──
-let isProxyEnabled = localStorage.getItem("dashboard_proxy_mode") === "true";
-let currentViewerRawUrl = "";
-let currentViewerTitle = "";
-let isViewerExpanded = false;
-
-const proxyToggleBtn = document.getElementById("proxy-toggle-btn");
-const viewerExpandBtn = document.getElementById("viewer-expand-btn");
-const viewerWrap = document.getElementById("inapp-viewer-wrap");
-const viewerFrame = document.getElementById("inapp-viewer-frame");
-const viewerCurrentUrlEl = document.getElementById("viewer-current-url");
-const viewerReloadBtn = document.getElementById("viewer-reload-btn");
-const viewerFullscreenExitBtn = document.getElementById("viewer-fullscreen-exit");
-const viewerCloseBtn = document.getElementById("viewer-close-btn");
-
-function updateProxyBtnUI() {
-  if (isProxyEnabled) {
-    proxyToggleBtn.textContent = "🛡️ プロキシ: ON (プロキシ経由)";
-    proxyToggleBtn.classList.remove("secondary");
-  } else {
-    proxyToggleBtn.textContent = "🛡️ プロキシ: OFF (通常接続)";
-    proxyToggleBtn.classList.add("secondary");
-  }
-}
-updateProxyBtnUI();
-
-proxyToggleBtn.addEventListener("click", () => {
-  isProxyEnabled = !isProxyEnabled;
-  localStorage.setItem("dashboard_proxy_mode", String(isProxyEnabled));
-  updateProxyBtnUI();
-  if (currentViewerRawUrl && !viewerWrap.classList.contains("hidden")) {
-    openInAppViewer(currentViewerRawUrl, currentViewerTitle, false);
-  }
-});
-
-function openInAppViewer(rawUrl, title = "", recordHistory = true) {
-  try {
-    const parsed = new URL(rawUrl);
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      return alert("http または https のURLのみ開けます。");
-    }
-  } catch {
-    return alert("有効なURLではありません。");
-  }
-
-  currentViewerRawUrl = rawUrl;
-  currentViewerTitle = title || rawUrl;
-  viewerWrap.classList.remove("hidden");
-
-  const finalSrc = isProxyEnabled
-    ? `/api/proxy?url=${encodeURIComponent(rawUrl)}`
-    : rawUrl;
-
-  viewerCurrentUrlEl.textContent = `${isProxyEnabled ? "[プロキシ経由] " : "[通常接続] "}${rawUrl}`;
-  viewerFrame.src = finalSrc;
-  viewerWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-  if (recordHistory && currentUser) {
-    sb.from("browse_history").insert({
-      user_id: currentUser.id,
-      url: rawUrl,
-      title: currentViewerTitle
-    }).then(() => {});
-  }
-}
-
-function toggleViewerFullscreen(forceState) {
-  isViewerExpanded = typeof forceState === "boolean" ? forceState : !isViewerExpanded;
-  if (isViewerExpanded) {
-    viewerWrap.classList.remove("hidden");
-    viewerWrap.style.cssText = "position:fixed; inset:0; z-index:9999; background:var(--card-bg); display:flex; flex-direction:column; border-radius:0;";
-    viewerFrame.style.height = "calc(100vh - 44px)";
-    viewerFullscreenExitBtn.classList.remove("hidden");
-    viewerExpandBtn.textContent = "🗗 元のサイズに戻す";
-  } else {
-    viewerWrap.style.cssText = "border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--card-bg);";
-    viewerFrame.style.height = "480px";
-    viewerFullscreenExitBtn.classList.add("hidden");
-    viewerExpandBtn.textContent = "⛶ 大画面拡大";
-  }
-}
-
-viewerExpandBtn.addEventListener("click", () => toggleViewerFullscreen());
-viewerFullscreenExitBtn.addEventListener("click", () => toggleViewerFullscreen(false));
-viewerReloadBtn.addEventListener("click", () => {
-  if (currentViewerRawUrl) openInAppViewer(currentViewerRawUrl, currentViewerTitle, false);
-});
-viewerCloseBtn.addEventListener("click", () => {
-  if (isViewerExpanded) toggleViewerFullscreen(false);
-  viewerFrame.src = "about:blank";
-  viewerWrap.classList.add("hidden");
-  currentViewerRawUrl = "";
-});
-
-// ── Web検索（/api/search 連携 ＆ URL直接オープン） ──
-const webSearchInput = document.getElementById("web-search-input");
-const webSearchBtn = document.getElementById("web-search-btn");
-const webSearchResults = document.getElementById("web-search-results");
-
-async function executeWebSearchOrOpen() {
-  const val = webSearchInput.value.trim();
-  if (!val) return;
-
-  // URLが直接入力された場合はそのままサイト内ブラウザで開く
-  if (/^https?:\/\//i.test(val)) {
-    openInAppViewer(val, val, true);
-    return;
-  }
-
-  // 検索履歴をSupabaseに保存
-  if (currentUser) {
-    sb.from("search_history").insert({
-      user_id: currentUser.id,
-      query: val
-    }).then(() => {});
-  }
-
-  webSearchResults.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">「${escapeHtml(val)}」を検索中...</div>`;
-
-  try {
-    const res = await fetch(`/api/search?q=${encodeURIComponent(val)}`);
-    const data = await res.json();
-
-    if (!res.ok || data.error) {
-      // Google Custom Search APIが制限されている場合でもサイト内でWikipedia/DuckDuckGoプロキシ検索を開ける案内を表示
-      const fallbackUrl = `https://ja.wikipedia.org/w/index.php?search=${encodeURIComponent(val)}`;
-      webSearchResults.innerHTML = `
-        <div style="padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px;">
-          <div style="margin-bottom:8px; color:var(--text-sub);">API検索応答: ${escapeHtml(data.error || "検索結果を取得できませんでした")}</div>
-          <button type="button" id="fallback-open-btn" class="secondary" style="padding:6px 12px; font-size:12px;">🌐 サイト内ブラウザで「${escapeHtml(val)}」を直接検索して表示</button>
-        </div>
-      `;
-      document.getElementById("fallback-open-btn")?.addEventListener("click", () => {
-        openInAppViewer(fallbackUrl, `検索: ${val}`, true);
+        allCards.forEach((card) => {
+          const title = card.querySelector("h2")?.textContent || "";
+          if (title.includes("YouTube")) {
+            card.classList.toggle("hidden", target !== "tab-youtube");
+          } else if (title.includes("メモ") || title.includes("ファイル")) {
+            card.classList.toggle("hidden", target !== "tab-tools");
+          }
+        });
       });
-      return;
-    }
-
-    const items = data.items || [];
-    if (items.length === 0) {
-      webSearchResults.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">検索結果が見つかりませんでした。</div>`;
-      return;
-    }
-
-    webSearchResults.innerHTML = "";
-    items.forEach((item) => {
-      const div = document.createElement("div");
-      div.style.cssText = "padding:10px; border:1px solid var(--border-color); border-radius:8px; cursor:pointer;";
-      div.innerHTML = `
-        <div style="font-size:14px; font-weight:500; color:var(--primary); margin-bottom:4px;">${escapeHtml(item.title || "")}</div>
-        <div style="font-size:11px; color:#1e8e3e; margin-bottom:4px; word-break:break-all;">${escapeHtml(item.link || "")}</div>
-        <div style="font-size:12px; color:var(--text-sub);">${escapeHtml(item.snippet || "")}</div>
-      `;
-      div.addEventListener("click", () => {
-        openInAppViewer(item.link, item.title, true);
-      });
-      webSearchResults.appendChild(div);
     });
-  } catch (err) {
-    webSearchResults.innerHTML = `<div style="font-size:13px; color:#d93025;">検索通信エラーが発生しました。</div>`;
-  }
-}
 
-webSearchBtn.addEventListener("click", executeWebSearchOrOpen);
-webSearchInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") executeWebSearchOrOpen();
-});
+    toggleDevPanelBtn.addEventListener("click", () => {
+      devPanelCard.classList.toggle("hidden");
+    });
 
-// ── Supabase 検索履歴・閲覧履歴・ブックマーク一覧＆操作 ──
-const sbHistoryPanel = document.getElementById("sb-history-panel");
-const sbHistoryTitle = document.getElementById("sb-history-title");
-const sbHistoryList = document.getElementById("sb-history-list");
+    // ── プロキシ切替・サイト内Webビューア・大画面拡大・Supabase履歴/BM保存 ──
+    let isProxyEnabled = localStorage.getItem("dashboard_proxy_mode") === "true";
+    let currentViewerRawUrl = "";
+    let currentViewerTitle = "";
+    let isViewerExpanded = false;
 
-async function loadSbHistoryList(type) {
-  if (!currentUser) return alert("ログインが必要です");
-  sbHistoryPanel.classList.remove("hidden");
-  sbHistoryList.innerHTML = `<div style="font-size:12px; color:var(--text-sub);">読み込み中...</div>`;
+    const proxyToggleBtn = document.getElementById("proxy-toggle-btn");
+    const viewerExpandBtn = document.getElementById("viewer-expand-btn");
+    const viewerWrap = document.getElementById("inapp-viewer-wrap");
+    const viewerFrame = document.getElementById("inapp-viewer-frame");
+    const viewerCurrentUrlEl = document.getElementById("viewer-current-url");
+    const viewerReloadBtn = document.getElementById("viewer-reload-btn");
+    const viewerFullscreenExitBtn = document.getElementById("viewer-fullscreen-exit");
+    const viewerCloseBtn = document.getElementById("viewer-close-btn");
 
-  let table = "search_history";
-  if (type === "browse") {
-    table = "browse_history";
-    sbHistoryTitle.textContent = "🌐 閲覧履歴 (Supabase)";
-  } else if (type === "bookmark") {
-    table = "user_bookmarks";
-    sbHistoryTitle.textContent = "⭐ ブックマーク (Supabase)";
-  } else {
-    sbHistoryTitle.textContent = "🔍 検索履歴 (Supabase)";
-  }
-
-  const { data, error } = await sb
-    .from(table)
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(20);
-
-  if (error) {
-    sbHistoryList.innerHTML = `<div style="font-size:12px; color:#d93025;">読込エラー: ${escapeHtml(error.message)}</div>`;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    sbHistoryList.innerHTML = `<div style="font-size:12px; color:var(--text-sub);">データはまだありません。</div>`;
-    return;
-  }
-
-  sbHistoryList.innerHTML = "";
-  data.forEach((row) => {
-    const itemEl = document.createElement("div");
-    itemEl.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--border-color); border-radius:6px; font-size:12px;";
-    const label = type === "search" ? row.query : `${row.title || row.url} (${row.url})`;
-
-    const textSpan = document.createElement("span");
-    textSpan.style.cssText = "flex:1; cursor:pointer; word-break:break-all; color:var(--primary);";
-    textSpan.textContent = label;
-    textSpan.addEventListener("click", () => {
-      if (type === "search") {
-        webSearchInput.value = row.query;
-        executeWebSearchOrOpen();
+    function updateProxyBtnUI() {
+      if (isProxyEnabled) {
+        proxyToggleBtn.textContent = "🛡️ プロキシ: ON (プロキシ経由)";
+        proxyToggleBtn.classList.remove("secondary");
       } else {
-        openInAppViewer(row.url, row.title || row.url, false);
+        proxyToggleBtn.textContent = "🛡️ プロキシ: OFF (通常接続)";
+        proxyToggleBtn.classList.add("secondary");
+      }
+    }
+    updateProxyBtnUI();
+
+    proxyToggleBtn.addEventListener("click", () => {
+      isProxyEnabled = !isProxyEnabled;
+      localStorage.setItem("dashboard_proxy_mode", String(isProxyEnabled));
+      updateProxyBtnUI();
+      if (currentViewerRawUrl && !viewerWrap.classList.contains("hidden")) {
+        openInAppViewer(currentViewerRawUrl, currentViewerTitle, false);
       }
     });
 
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "danger";
-    delBtn.style.cssText = "padding:3px 8px; font-size:11px;";
-    delBtn.textContent = "削除";
-    delBtn.addEventListener("click", async () => {
-      await sb.from(table).delete().eq("id", row.id);
-      loadSbHistoryList(type);
-    });
+    function openInAppViewer(rawUrl, title = "", recordHistory = true) {
+      try {
+        const parsed = new URL(rawUrl);
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          return alert("http または https のURLのみ開けます。");
+        }
+      } catch {
+        return alert("有効なURLではありません。");
+      }
 
-    itemEl.appendChild(textSpan);
-    itemEl.appendChild(delBtn);
-    sbHistoryList.appendChild(itemEl);
-  });
-}
+      currentViewerRawUrl = rawUrl;
+      currentViewerTitle = title || rawUrl;
+      viewerWrap.classList.remove("hidden");
 
-document.getElementById("btn-show-search-hist").addEventListener("click", () => loadSbHistoryList("search"));
-document.getElementById("btn-show-browse-hist").addEventListener("click", () => loadSbHistoryList("browse"));
-document.getElementById("btn-show-bookmarks").addEventListener("click", () => loadSbHistoryList("bookmark"));
-document.getElementById("btn-close-sb-history").addEventListener("click", () => sbHistoryPanel.classList.add("hidden"));
+      const finalSrc = isProxyEnabled
+        ? `/api/proxy?url=${encodeURIComponent(rawUrl)}`
+        : rawUrl;
 
-document.getElementById("btn-add-bookmark").addEventListener("click", async () => {
-  if (!currentUser) return alert("ログインが必要です");
-  const defaultUrl = currentViewerRawUrl || ( /^https?:\/\//i.test(webSearchInput.value.trim()) ? webSearchInput.value.trim() : "" );
-  const url = prompt("ブックマークするURLを入力してください:", defaultUrl || "https://");
-  if (!url) return;
-  const title = prompt("ブックマークのタイトルを入力してください:", currentViewerTitle || url) || url;
+      viewerCurrentUrlEl.textContent = `${isProxyEnabled ? "[プロキシ経由] " : "[通常接続] "}${rawUrl}`;
+      viewerFrame.src = finalSrc;
+      viewerWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-  const { error } = await sb.from("user_bookmarks").insert({
-    user_id: currentUser.id,
-    url,
-    title
-  });
-  if (error) alert("ブックマーク保存エラー: " + error.message);
-  else {
-    alert("ブックマークに保存しました！");
-    loadSbHistoryList("bookmark");
-  }
-});
-
-// ── 開発者モード（PIN認証・15分無操作自動ロック・3タブ機能） ──
-const devPinInput = document.getElementById("dev-pin-input");
-const devVerifyBtn = document.getElementById("dev-verify-btn");
-const devLockedView = document.getElementById("dev-locked-view");
-const devUnlockedView = document.getElementById("dev-unlocked-view");
-const devLockBtn = document.getElementById("dev-lock-btn");
-
-let devSessionToken = null;
-let devAutoLockTimer = null;
-const DEV_AUTO_LOCK_MS = 15 * 60 * 1000; // 15分
-
-function resetDevAutoLockTimer() {
-  if (!devSessionToken) return;
-  if (devAutoLockTimer) clearTimeout(devAutoLockTimer);
-  devAutoLockTimer = setTimeout(() => {
-    lockDevMode("15分間操作がなかったため、開発者モードを自動ロックしました。");
-  }, DEV_AUTO_LOCK_MS);
-}
-
-function lockDevMode(reasonMsg) {
-  devSessionToken = null;
-  if (devAutoLockTimer) clearTimeout(devAutoLockTimer);
-  devUnlockedView.classList.add("hidden");
-  devLockedView.classList.remove("hidden");
-  devPinInput.value = "";
-  if (reasonMsg) setStatus(reasonMsg);
-}
-
-["click", "keydown", "mousemove", "touchstart"].forEach((evt) => {
-  document.addEventListener(evt, () => {
-    if (devSessionToken) resetDevAutoLockTimer();
-  }, { passive: true });
-});
-
-devVerifyBtn.addEventListener("click", async () => {
-  const pin = devPinInput.value;
-  if (!pin) return alert("PINコードを入力してください");
-
-  try {
-    const res = await fetch("/api/verify-dev", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pin })
-    });
-    const data = await res.json();
-
-    if (res.ok && data.success && data.token) {
-      devSessionToken = data.token;
-      devLockedView.classList.add("hidden");
-      devUnlockedView.classList.remove("hidden");
-      devPinInput.value = "";
-      resetDevAutoLockTimer();
-      loadAiChatHistory();
-    } else {
-      alert("PINコードが違います。");
+      if (recordHistory && currentUser) {
+        sb.from("browsing_history").insert({
+          user_id: currentUser.id,
+          url: rawUrl,
+          title: currentViewerTitle,
+          via_proxy: isProxyEnabled
+        }).then(() => {});
+      }
     }
-  } catch (err) {
-    alert("認証中にエラーが発生しました。");
-  }
-});
 
-devLockBtn.addEventListener("click", () => lockDevMode());
+    function toggleViewerFullscreen(forceState) {
+      isViewerExpanded = typeof forceState === "boolean" ? forceState : !isViewerExpanded;
+      if (isViewerExpanded) {
+        viewerWrap.classList.remove("hidden");
+        viewerWrap.style.cssText = "position:fixed; inset:0; z-index:9999; background:var(--card-bg); display:flex; flex-direction:column; border-radius:0;";
+        viewerFrame.style.height = "calc(100vh - 44px)";
+        viewerFullscreenExitBtn.classList.remove("hidden");
+        viewerExpandBtn.textContent = "🗗 元のサイズに戻す";
+      } else {
+        viewerWrap.style.cssText = "border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--card-bg);";
+        viewerFrame.style.height = "480px";
+        viewerFullscreenExitBtn.classList.add("hidden");
+        viewerExpandBtn.textContent = "⛶ 大画面拡大";
+      }
+    }
 
-// Dev Mode 3タブの切り替え
-const devTabBtns = document.querySelectorAll(".dev-tab-btn");
-const devTabPanes = document.querySelectorAll(".dev-tab-pane");
-devTabBtns.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    devTabBtns.forEach((b) => b.classList.add("secondary"));
-    btn.classList.remove("secondary");
-    const targetId = btn.getAttribute("data-devtab");
-    devTabPanes.forEach((pane) => {
-      pane.classList.toggle("hidden", pane.id !== targetId);
+    viewerExpandBtn.addEventListener("click", () => toggleViewerFullscreen());
+    viewerFullscreenExitBtn.addEventListener("click", () => toggleViewerFullscreen(false));
+    viewerReloadBtn.addEventListener("click", () => {
+      if (currentViewerRawUrl) openInAppViewer(currentViewerRawUrl, currentViewerTitle, false);
     });
-    if (targetId === "dev-tab-github") fetchGitHubInfo();
-  });
-});
-
-// 1. Devタブ：AIチャット機能（/api/ai ＆ Supabase ai_chats 連携）
-const aiPromptInput = document.getElementById("ai-prompt-input");
-const aiSendBtn = document.getElementById("ai-send-btn");
-const aiChatBox = document.getElementById("ai-chat-box");
-
-async function loadAiChatHistory() {
-  if (!currentUser) return;
-  const { data, error } = await sb
-    .from("ai_chats")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(10);
-
-  if (error || !data || data.length === 0) return;
-  aiChatBox.innerHTML = "";
-  data.slice().reverse().forEach((chat) => {
-    appendAiChatMessage(chat.prompt, chat.response);
-  });
-}
-
-function appendAiChatMessage(promptText, replyText) {
-  const wrap = document.createElement("div");
-  wrap.style.cssText = "padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px;";
-  wrap.innerHTML = `
-    <div style="font-weight:bold; color:var(--primary); margin-bottom:4px;">🧑‍💻 あなた: ${escapeHtml(promptText)}</div>
-    <div style="white-space:pre-wrap; line-height:1.5;">🤖 AI: ${escapeHtml(replyText)}</div>
-  `;
-  aiChatBox.appendChild(wrap);
-  aiChatBox.scrollTop = aiChatBox.scrollHeight;
-}
-
-async function sendAiPrompt() {
-  if (!devSessionToken) return alert("開発者モードがロックされています。");
-  const promptText = aiPromptInput.value.trim();
-  if (!promptText) return;
-
-  aiPromptInput.value = "";
-  aiSendBtn.disabled = true;
-  aiSendBtn.textContent = "生成中...";
-
-  try {
-    const res = await fetch("/api/ai", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-dev-token": devSessionToken
-      },
-      body: JSON.stringify({ prompt: promptText })
+    viewerCloseBtn.addEventListener("click", () => {
+      if (isViewerExpanded) toggleViewerFullscreen(false);
+      viewerFrame.src = "about:blank";
+      viewerWrap.classList.add("hidden");
+      currentViewerRawUrl = "";
     });
-    const data = await res.json();
-    const reply = res.ok ? (data.reply || "応答なし") : `エラー: ${data.error || "失敗しました"}`;
 
-    appendAiChatMessage(promptText, reply);
+    // ── Web検索（/api/search 連携 ＆ URL直接オープン） ──
+    const webSearchInput = document.getElementById("web-search-input");
+    const webSearchBtn = document.getElementById("web-search-btn");
+    const webSearchResults = document.getElementById("web-search-results");
 
-    if (res.ok && currentUser) {
-      await sb.from("ai_chats").insert({
+    async function executeWebSearchOrOpen() {
+      const val = webSearchInput.value.trim();
+      if (!val) return;
+
+      if (/^https?:\/\//i.test(val)) {
+        openInAppViewer(val, val, true);
+        return;
+      }
+
+      if (currentUser) {
+        sb.from("search_history").insert({
+          user_id: currentUser.id,
+          query: val
+        }).then(() => {});
+      }
+
+      webSearchResults.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">「${escapeHtml(val)}」を検索中...</div>`;
+
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(val)}`);
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          const fallbackUrl = `https://ja.wikipedia.org/w/index.php?search=${encodeURIComponent(val)}`;
+          webSearchResults.innerHTML = `
+            <div style="padding:10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px;">
+              <div style="margin-bottom:8px; color:var(--text-sub);">API検索応答: ${escapeHtml(data.error || "検索結果を取得できませんでした")}</div>
+              <button type="button" id="fallback-open-btn" class="secondary" style="padding:6px 12px; font-size:12px;">🌐 サイト内ブラウザで「${escapeHtml(val)}」を直接検索して表示</button>
+            </div>
+          `;
+          document.getElementById("fallback-open-btn")?.addEventListener("click", () => {
+            openInAppViewer(fallbackUrl, `検索: ${val}`, true);
+          });
+          return;
+        }
+
+        const items = data.items || [];
+        if (items.length === 0) {
+          webSearchResults.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">検索結果が見つかりませんでした。</div>`;
+          return;
+        }
+
+        webSearchResults.innerHTML = "";
+        items.forEach((item) => {
+          const div = document.createElement("div");
+          div.style.cssText = "padding:10px; border:1px solid var(--border-color); border-radius:8px; cursor:pointer;";
+          div.innerHTML = `
+            <div style="font-size:14px; font-weight:500; color:var(--primary); margin-bottom:4px;">${escapeHtml(item.title || "")}</div>
+            <div style="font-size:11px; color:#1e8e3e; margin-bottom:4px; word-break:break-all;">${escapeHtml(item.link || "")}</div>
+            <div style="font-size:12px; color:var(--text-sub);">${escapeHtml(item.snippet || "")}</div>
+          `;
+          div.addEventListener("click", () => {
+            openInAppViewer(item.link, item.title, true);
+          });
+          webSearchResults.appendChild(div);
+        });
+      } catch (err) {
+        webSearchResults.innerHTML = `<div style="font-size:13px; color:#d93025;">検索通信エラーが発生しました。</div>`;
+      }
+    }
+
+    webSearchBtn.addEventListener("click", executeWebSearchOrOpen);
+    webSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") executeWebSearchOrOpen();
+    });
+
+    // ── Supabase 検索履歴・閲覧履歴・ブックマーク一覧＆操作 ──
+    const sbHistoryPanel = document.getElementById("sb-history-panel");
+    const sbHistoryTitle = document.getElementById("sb-history-title");
+    const sbHistoryList = document.getElementById("sb-history-list");
+
+    async function loadSbHistoryList(type) {
+      if (!currentUser) return alert("ログインが必要です");
+      sbHistoryPanel.classList.remove("hidden");
+      sbHistoryList.innerHTML = `<div style="font-size:12px; color:var(--text-sub);">読み込み中...</div>`;
+
+      let table = "search_history";
+      let orderCol = "created_at";
+      if (type === "browse") {
+        table = "browsing_history";
+        orderCol = "visited_at";
+        sbHistoryTitle.textContent = "🌐 閲覧履歴 (Supabase)";
+      } else if (type === "bookmark") {
+        table = "bookmarks";
+        orderCol = "created_at";
+        sbHistoryTitle.textContent = "⭐ ブックマーク (Supabase)";
+      } else {
+        sbHistoryTitle.textContent = "🔍 検索履歴 (Supabase)";
+      }
+
+      const { data, error } = await sb
+        .from(table)
+        .select("*")
+        .order(orderCol, { ascending: false })
+        .limit(20);
+
+      if (error) {
+        sbHistoryList.innerHTML = `<div style="font-size:12px; color:#d93025;">読込エラー: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        sbHistoryList.innerHTML = `<div style="font-size:12px; color:var(--text-sub);">データはまだありません。</div>`;
+        return;
+      }
+
+      sbHistoryList.innerHTML = "";
+      data.forEach((row) => {
+        const itemEl = document.createElement("div");
+        itemEl.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--border-color); border-radius:6px; font-size:12px;";
+        const proxyBadge = (type === "browse" && row.via_proxy) ? "[プロキシ] " : "";
+        const label = type === "search" ? row.query : `${proxyBadge}${row.title || row.url} (${row.url})`;
+
+        const textSpan = document.createElement("span");
+        textSpan.style.cssText = "flex:1; cursor:pointer; word-break:break-all; color:var(--primary);";
+        textSpan.textContent = label;
+        textSpan.addEventListener("click", () => {
+          if (type === "search") {
+            webSearchInput.value = row.query;
+            executeWebSearchOrOpen();
+          } else {
+            openInAppViewer(row.url, row.title || row.url, false);
+          }
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.style.cssText = "padding:3px 8px; font-size:11px;";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", async () => {
+          await sb.from(table).delete().eq("id", row.id);
+          loadSbHistoryList(type);
+        });
+
+        itemEl.appendChild(textSpan);
+        itemEl.appendChild(delBtn);
+        sbHistoryList.appendChild(itemEl);
+      });
+    }
+
+    document.getElementById("btn-show-search-hist").addEventListener("click", () => loadSbHistoryList("search"));
+    document.getElementById("btn-show-browse-hist").addEventListener("click", () => loadSbHistoryList("browse"));
+    document.getElementById("btn-show-bookmarks").addEventListener("click", () => loadSbHistoryList("bookmark"));
+    document.getElementById("btn-close-sb-history").addEventListener("click", () => sbHistoryPanel.classList.add("hidden"));
+
+    document.getElementById("btn-add-bookmark").addEventListener("click", async () => {
+      if (!currentUser) return alert("ログインが必要です");
+      const defaultUrl = currentViewerRawUrl || ( /^https?:\/\//i.test(webSearchInput.value.trim()) ? webSearchInput.value.trim() : "" );
+      const url = prompt("ブックマークするURLを入力してください:", defaultUrl || "https://");
+      if (!url) return;
+      const title = prompt("ブックマークのタイトルを入力してください:", currentViewerTitle || url) || url;
+
+      const { error } = await sb.from("bookmarks").insert({
         user_id: currentUser.id,
-        prompt: promptText,
-        response: reply
+        url,
+        title
+      });
+      if (error) alert("ブックマーク保存エラー: " + error.message);
+      else {
+        alert("ブックマークに保存しました！");
+        loadSbHistoryList("bookmark");
+      }
+    });
+
+    // ── 開発者モード（PIN認証・15分無操作自動ロック・3タブ機能） ──
+    const devPinInput = document.getElementById("dev-pin-input");
+    const devVerifyBtn = document.getElementById("dev-verify-btn");
+    const devLockedView = document.getElementById("dev-locked-view");
+    const devUnlockedView = document.getElementById("dev-unlocked-view");
+    const devLockBtn = document.getElementById("dev-lock-btn");
+
+    let devSessionToken = null;
+    let devAutoLockTimer = null;
+    const DEV_AUTO_LOCK_MS = 15 * 60 * 1000;
+
+    function resetDevAutoLockTimer() {
+      if (!devSessionToken) return;
+      if (devAutoLockTimer) clearTimeout(devAutoLockTimer);
+      devAutoLockTimer = setTimeout(() => {
+        lockDevMode("15分間操作がなかったため、開発者モードを自動ロックしました。");
+      }, DEV_AUTO_LOCK_MS);
+    }
+
+    function lockDevMode(reasonMsg) {
+      devSessionToken = null;
+      if (devAutoLockTimer) clearTimeout(devAutoLockTimer);
+      devUnlockedView.classList.add("hidden");
+      devLockedView.classList.remove("hidden");
+      devPinInput.value = "";
+      if (reasonMsg) setStatus(reasonMsg);
+    }
+
+    ["click", "keydown", "mousemove", "touchstart"].forEach((evt) => {
+      document.addEventListener(evt, () => {
+        if (devSessionToken) resetDevAutoLockTimer();
+      }, { passive: true });
+    });
+
+    devVerifyBtn.addEventListener("click", async () => {
+      const pin = devPinInput.value;
+      if (!pin) return alert("PINコードを入力してください");
+
+      try {
+        const res = await fetch("/api/verify-dev", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success && data.token) {
+          devSessionToken = data.token;
+          devLockedView.classList.add("hidden");
+          devUnlockedView.classList.remove("hidden");
+          devPinInput.value = "";
+          resetDevAutoLockTimer();
+          loadAiChatHistory();
+        } else {
+          alert("PINコードが違います。");
+        }
+      } catch (err) {
+        alert("認証中にエラーが発生しました。");
+      }
+    });
+
+    devLockBtn.addEventListener("click", () => lockDevMode());
+
+    const devTabBtns = document.querySelectorAll(".dev-tab-btn");
+    const devTabPanes = document.querySelectorAll(".dev-tab-pane");
+    devTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        devTabBtns.forEach((b) => b.classList.add("secondary"));
+        btn.classList.remove("secondary");
+        const targetId = btn.getAttribute("data-devtab");
+        devTabPanes.forEach((pane) => {
+          pane.classList.toggle("hidden", pane.id !== targetId);
+        });
+        if (targetId === "dev-tab-github") fetchGitHubInfo();
+      });
+    });
+
+    // 1. Devタブ：AIチャット機能（ai_chat_history の role / content カラムに対応）
+    const aiPromptInput = document.getElementById("ai-prompt-input");
+    const aiSendBtn = document.getElementById("ai-send-btn");
+    const aiChatBox = document.getElementById("ai-chat-box");
+
+    async function loadAiChatHistory() {
+      if (!currentUser) return;
+      const { data, error } = await sb
+        .from("ai_chat_history")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      if (error || !data || data.length === 0) return;
+      aiChatBox.innerHTML = "";
+      data.slice().reverse().forEach((row) => {
+        appendSingleAiMessage(row.role, row.content);
       });
     }
-  } catch (err) {
-    appendAiChatMessage(promptText, "通信エラーが発生しました。");
-  } finally {
-    aiSendBtn.disabled = false;
-    aiSendBtn.textContent = "送信";
-  }
-}
 
-aiSendBtn.addEventListener("click", sendAiPrompt);
-aiPromptInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") sendAiPrompt();
-});
-
-// 2. Devタブ：GitHub管理機能（/api/github 連携）
-const ghRefreshBtn = document.getElementById("gh-refresh-btn");
-const ghInfoBox = document.getElementById("gh-info-box");
-
-async function fetchGitHubInfo() {
-  if (!devSessionToken) return;
-  ghInfoBox.innerHTML = `<div style="color:var(--text-sub);">GitHub情報を取得中...</div>`;
-
-  try {
-    const res = await fetch("/api/github", {
-      headers: { "x-dev-token": devSessionToken }
-    });
-    const data = await res.json();
-
-    if (!res.ok) {
-      ghInfoBox.innerHTML = `<div style="color:#d93025;">取得エラー: ${escapeHtml(data.error || "不明なエラー")}</div>`;
-      return;
-    }
-
-    const repo = data.repo || {};
-    const commits = data.commits || [];
-
-    let html = `
-      <div style="padding-bottom:8px; border-bottom:1px solid var(--border-color);">
-        <strong>リポジトリ:</strong> ${escapeHtml(repo.full_name || "")} (${repo.private ? "Private" : "Public"})<br/>
-        <strong>デフォルトブランチ:</strong> ${escapeHtml(repo.default_branch || "main")}
-      </div>
-      <div><strong>最新コミット履歴 (直近5件):</strong></div>
-    `;
-
-    commits.forEach((c) => {
-      html += `
-        <div style="padding:6px 8px; background:rgba(0,0,0,0.03); border-radius:6px; font-size:12px;">
-          <code>[${escapeHtml(c.sha)}]</code> ${escapeHtml(c.message)}
-          <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">${escapeHtml(c.author)} - ${escapeHtml(new Date(c.date).toLocaleString("ja-JP"))}</div>
+    function appendSingleAiMessage(role, contentText) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px;";
+      const isUser = role === "user";
+      wrap.innerHTML = `
+        <div style="font-weight:bold; color:${isUser ? "var(--primary)" : "#1e8e3e"}; margin-bottom:2px;">
+          ${isUser ? "🧑‍💻 あなた" : "🤖 AI"}
         </div>
+        <div style="white-space:pre-wrap; line-height:1.5;">${escapeHtml(contentText || "")}</div>
       `;
+      aiChatBox.appendChild(wrap);
+      aiChatBox.scrollTop = aiChatBox.scrollHeight;
+    }
+
+    async function sendAiPrompt() {
+      if (!devSessionToken) return alert("開発者モードがロックされています。");
+      const promptText = aiPromptInput.value.trim();
+      if (!promptText) return;
+
+      aiPromptInput.value = "";
+      aiSendBtn.disabled = true;
+      aiSendBtn.textContent = "生成中...";
+
+      appendSingleAiMessage("user", promptText);
+
+      try {
+        const res = await fetch("/api/ai", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-dev-token": devSessionToken
+          },
+          body: JSON.stringify({ prompt: promptText })
+        });
+        const data = await res.json();
+        const reply = res.ok ? (data.reply || "応答なし") : `エラー: ${data.error || "失敗しました"}`;
+
+        appendSingleAiMessage("assistant", reply);
+
+        if (res.ok && currentUser) {
+          await sb.from("ai_chat_history").insert([
+            { user_id: currentUser.id, role: "user", content: promptText },
+            { user_id: currentUser.id, role: "assistant", content: reply }
+          ]);
+        }
+      } catch (err) {
+        appendSingleAiMessage("assistant", "通信エラーが発生しました。");
+      } finally {
+        aiSendBtn.disabled = false;
+        aiSendBtn.textContent = "送信";
+      }
+    }
+
+    aiSendBtn.addEventListener("click", sendAiPrompt);
+    aiPromptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendAiPrompt();
     });
 
-    ghInfoBox.innerHTML = html;
-  } catch (err) {
-    ghInfoBox.innerHTML = `<div style="color:#d93025;">GitHub APIとの通信に失敗しました。</div>`;
-  }
-}
+    // 2. Devタブ：GitHub管理機能
+    const ghRefreshBtn = document.getElementById("gh-refresh-btn");
+    const ghInfoBox = document.getElementById("gh-info-box");
 
-ghRefreshBtn.addEventListener("click", fetchGitHubInfo);
+    async function fetchGitHubInfo() {
+      if (!devSessionToken) return;
+      ghInfoBox.innerHTML = `<div style="color:var(--text-sub);">GitHub情報を取得中...</div>`;
 
-// 3. Devタブ：Supabase サイト内データ確認・管理機能
-const sbAdminBox = document.getElementById("sb-admin-box");
-document.querySelectorAll(".sb-table-btn").forEach((btn) => {
-  btn.addEventListener("click", async () => {
-    const tableName = btn.getAttribute("data-table");
-    if (!tableName) return;
-    sbAdminBox.innerHTML = `<div>${escapeHtml(tableName)} を読み込み中...</div>`;
+      try {
+        const res = await fetch("/api/github", {
+          headers: { "x-dev-token": devSessionToken }
+        });
+        const data = await res.json();
 
-    const { data, error } = await sb
-      .from(tableName)
-      .select("*")
-      .order("id", { ascending: false })
-      .limit(15);
+        if (!res.ok) {
+          ghInfoBox.innerHTML = `<div style="color:#d93025;">取得エラー: ${escapeHtml(data.error || "不明なエラー")}</div>`;
+          return;
+        }
 
-    if (error) {
-      sbAdminBox.innerHTML = `<div style="color:#d93025;">エラー: ${escapeHtml(error.message)}</div>`;
-      return;
+        const repo = data.repo || {};
+        const commits = data.commits || [];
+
+        let html = `
+          <div style="padding-bottom:8px; border-bottom:1px solid var(--border-color);">
+            <strong>リポジトリ:</strong> ${escapeHtml(repo.full_name || "")} (${repo.private ? "Private" : "Public"})<br/>
+            <strong>デフォルトブランチ:</strong> ${escapeHtml(repo.default_branch || "main")}
+          </div>
+          <div><strong>最新コミット履歴 (直近5件):</strong></div>
+        `;
+
+        commits.forEach((c) => {
+          html += `
+            <div style="padding:6px 8px; background:rgba(0,0,0,0.03); border-radius:6px; font-size:12px;">
+              <code>[${escapeHtml(c.sha)}]</code> ${escapeHtml(c.message)}
+              <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">${escapeHtml(c.author)} - ${escapeHtml(new Date(c.date).toLocaleString("ja-JP"))}</div>
+            </div>
+          `;
+        });
+
+        ghInfoBox.innerHTML = html;
+      } catch (err) {
+        ghInfoBox.innerHTML = `<div style="color:#d93025;">GitHub APIとの通信に失敗しました。</div>`;
+      }
     }
 
-    if (!data || data.length === 0) {
-      sbAdminBox.innerHTML = `<div><strong>${escapeHtml(tableName)}</strong>: レコードはありません (0件)</div>`;
-      return;
-    }
+    ghRefreshBtn.addEventListener("click", fetchGitHubInfo);
 
-    sbAdminBox.innerHTML = `<div style="margin-bottom:8px;"><strong>${escapeHtml(tableName)}</strong> (最新 ${data.length} 件表示)</div>`;
-    data.forEach((row) => {
-      const item = document.createElement("div");
-      item.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px; border-bottom:1px solid var(--border-color);";
-      item.innerHTML = `<code style="word-break:break-all; flex:1;">${escapeHtml(JSON.stringify(row))}</code>`;
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "danger";
-      del.style.cssText = "padding:3px 8px; font-size:11px;";
-      del.textContent = "削除";
-      del.addEventListener("click", async () => {
-        await sb.from(tableName).delete().eq("id", row.id);
-        btn.click();
+    // 3. Devタブ：Supabase サイト内データ確認・管理機能（各テーブルの日時カラムに対応）
+    const sbAdminBox = document.getElementById("sb-admin-box");
+    document.querySelectorAll(".sb-table-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const tableName = btn.getAttribute("data-table");
+        if (!tableName) return;
+        sbAdminBox.innerHTML = `<div>${escapeHtml(tableName)} を読み込み中...</div>`;
+
+        let sortColumn = "created_at";
+        if (tableName === "notes") sortColumn = "updated_at";
+        if (tableName === "browsing_history") sortColumn = "visited_at";
+
+        const { data, error } = await sb
+          .from(tableName)
+          .select("*")
+          .order(sortColumn, { ascending: false })
+          .limit(15);
+
+        if (error) {
+          sbAdminBox.innerHTML = `<div style="color:#d93025;">エラー: ${escapeHtml(error.message)}</div>`;
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          sbAdminBox.innerHTML = `<div><strong>${escapeHtml(tableName)}</strong>: レコードはありません (0件)</div>`;
+          return;
+        }
+
+        sbAdminBox.innerHTML = `<div style="margin-bottom:8px;"><strong>${escapeHtml(tableName)}</strong> (最新 ${data.length} 件表示)</div>`;
+        data.forEach((row) => {
+          const item = document.createElement("div");
+          item.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px; border-bottom:1px solid var(--border-color);";
+          item.innerHTML = `<code style="word-break:break-all; flex:1;">${escapeHtml(JSON.stringify(row))}</code>`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "danger";
+          del.style.cssText = "padding:3px 8px; font-size:11px;";
+          del.textContent = "削除";
+          del.addEventListener("click", async () => {
+            await sb.from(tableName).delete().eq("id", row.id);
+            btn.click();
+          });
+          item.appendChild(del);
+          sbAdminBox.appendChild(item);
+        });
       });
-      item.appendChild(del);
-      sbAdminBox.appendChild(item);
     });
-  });
-});
   </script>
 
 </body>
