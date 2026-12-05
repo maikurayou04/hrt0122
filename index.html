@@ -464,7 +464,31 @@ body.dark-mode {
           <div id="yt-results" style="display: grid; gap: 10px;"></div>
         </div>
 
+<!-- Google検索カード -->
+      <div class="card">
+        <h2>Google 検索</h2>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <input id="custom-search-query" type="text" placeholder="キーワードを入力..." style="flex: 1; margin: 0;" />
+          <button id="custom-search-btn" type="button" style="margin: 0; white-space: nowrap;">検索</button>
+        </div>
+        <div id="custom-search-results" style="display: grid; gap: 10px;"></div>
+      </div>
 
+      <!-- 開発者モードカード -->
+      <div class="card">
+        <h2>⚙️ 開発者モード (Dev Mode)</h2>
+        <div id="dev-locked-view">
+          <p style="font-size: 14px; color: var(--text-sub); margin-bottom: 10px;">PINコードを入力して開発者モードを有効にしてください。</p>
+          <div style="display: flex; gap: 8px;">
+            <input id="dev-pin-input" type="password" placeholder="PINを入力" style="flex: 1; margin: 0;" />
+            <button id="dev-verify-btn" type="button" style="margin: 0; white-space: nowrap;">認証</button>
+          </div>
+        </div>
+        <div id="dev-unlocked-view" class="hidden">
+          <p style="font-size: 14px; color: #1e8e3e; font-weight: 500; margin-bottom: 10px;">🔓 開発者モード有効中</p>
+          <button id="dev-lock-btn" type="button" class="secondary">ロックする</button>
+        </div>
+      </div>
 
     </div>
 
@@ -1111,7 +1135,88 @@ body.dark-mode {
         loadDeviceStatus();
       }
     });
+// ── Google検索機能（Vercel API経由） ──
+    const searchInputEl = document.getElementById("custom-search-query");
+    const searchBtnEl = document.getElementById("custom-search-btn");
+    const searchResultsEl = document.getElementById("custom-search-results");
 
+    async function executeCustomSearch() {
+      const q = searchInputEl.value.trim();
+      if (!q) return;
+
+      searchResultsEl.innerHTML = "<p>検索中...</p>";
+
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          searchResultsEl.innerHTML = `<p>検索エラー: ${escapeHtml(data.error || "取得できませんでした")}</p>`;
+          return;
+        }
+
+        if (!data.items || data.items.length === 0) {
+          searchResultsEl.innerHTML = "<p>検索結果が見つかりませんでした。</p>";
+          return;
+        }
+
+        searchResultsEl.innerHTML = "";
+        data.items.forEach((item) => {
+          const card = document.createElement("div");
+          card.style.cssText = "padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;";
+          card.innerHTML = `
+            <a href="${item.link}" target="_blank" style="font-size: 15px; color: var(--primary); text-decoration: none; font-weight: 500; display: block; margin-bottom: 4px;">${escapeHtml(item.title)}</a>
+            <div style="font-size: 12px; color: #1e8e3e; word-break: break-all; margin-bottom: 4px;">${escapeHtml(item.link)}</div>
+            <div style="font-size: 13px; color: var(--text-sub); line-height: 1.4;">${escapeHtml(item.snippet || "")}</div>
+          `;
+          searchResultsEl.appendChild(card);
+        });
+      } catch (err) {
+        searchResultsEl.innerHTML = "<p>通信エラーが発生しました。</p>";
+      }
+    }
+
+    searchBtnEl.addEventListener("click", executeCustomSearch);
+    searchInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") executeCustomSearch();
+    });
+
+    // ── 開発者モード（PIN認証）機能 ──
+    const devPinInput = document.getElementById("dev-pin-input");
+    const devVerifyBtn = document.getElementById("dev-verify-btn");
+    const devLockedView = document.getElementById("dev-locked-view");
+    const devUnlockedView = document.getElementById("dev-unlocked-view");
+    const devLockBtn = document.getElementById("dev-lock-btn");
+
+    devVerifyBtn.addEventListener("click", async () => {
+      const pin = devPinInput.value;
+      if (!pin) return alert("PINコードを入力してください");
+
+      try {
+        const res = await fetch("/api/verify-dev", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          alert("認証成功！");
+          devLockedView.classList.add("hidden");
+          devUnlockedView.classList.remove("hidden");
+          devPinInput.value = "";
+        } else {
+          alert("PINコードが違います。");
+        }
+      } catch (err) {
+        alert("認証中にエラーが発生しました。");
+      }
+    });
+
+    devLockBtn.addEventListener("click", () => {
+      devUnlockedView.classList.add("hidden");
+      devLockedView.classList.remove("hidden");
+    });
   </script>
 
 </body>
