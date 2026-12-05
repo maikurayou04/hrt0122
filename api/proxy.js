@@ -50,20 +50,21 @@ export default async function handler(req, res) {
 
     let html = await upstream.text();
 
-    // iframe拒否ヘッダ相当のmetaタグを削除
+    // iframe表示を妨げるmetaタグを除去
     html = html.replace(/<meta[^>]+http-equiv=["']?(Content-Security-Policy|X-Frame-Options)["']?[^>]*>/gi, "");
 
-    // ページ内の全リンククリック・フォーム送信・window.openをプロキシ経由に強制変換
+    // <base>タグによるパスの乗っ取りを防ぐため、window.location.originを使った絶対パスでプロキシを維持
     const injectedHead = `
       <base href="${finalUrl.replace(/"/g, "&quot;")}" />
       <script>
         (function() {
           const BASE = ${JSON.stringify(finalUrl)};
+          const PROXY_ENDPOINT = window.location.origin + "/api/proxy?url=";
           function toProxy(rawHref) {
             try {
               const abs = new URL(rawHref, BASE);
               if (!["http:", "https:"].includes(abs.protocol)) return null;
-              return "/api/proxy?url=" + encodeURIComponent(abs.toString());
+              return PROXY_ENDPOINT + encodeURIComponent(abs.toString());
             } catch {
               return null;
             }
@@ -102,7 +103,7 @@ export default async function handler(req, res) {
               }
               e.preventDefault();
               window.parent.postMessage({ type: "PROXY_NAVIGATE", url: abs.toString(), title: abs.toString() }, "*");
-              window.location.href = "/api/proxy?url=" + encodeURIComponent(abs.toString());
+              window.location.href = PROXY_ENDPOINT + encodeURIComponent(abs.toString());
             } catch {}
           }, true);
         })();
